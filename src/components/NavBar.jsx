@@ -12,13 +12,13 @@ import {
 	Toolbar,
 	Typography,
 } from "@mui/material";
-import { useCallBack, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 
 const NavBar = () => {
 	const [isOpen, setIsOpen] = useState(false);
 
-	const handleDrawerToggle = useCallBack(() => {
+	const handleDrawerToggle = useCallback(() => {
 		setIsOpen((prev) => !prev);
 	}, []);
 
