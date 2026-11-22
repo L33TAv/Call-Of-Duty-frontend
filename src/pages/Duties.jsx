@@ -9,13 +9,13 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { fetchResource } from "../api/resourceApi";
-import AddDutiesButton from "../components/AddDutiesButton";
 import DutyCard from "../components/DutyCard";
 import DutyInfoDialog from "../components/DutyInfoDialog";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
-import { DutyFormDialog } from "../components/FormDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
+import AddDutiesButton from "../features/AddDutiesButton";
+import { DutyFormDialog } from "../features/DutyFormDialog";
 import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
