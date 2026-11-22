@@ -9,13 +9,13 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { fetchResource } from "../api/resourceApi";
-import AddSoldierButton from "../components/AddSoldierButton";
 import { SoldierCard } from "../components/Card";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
-import { SoldierFormDialog } from "../components/FormDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
 import SoldierInfoDialog from "../components/SoldierInfoDialog";
+import AddSoldierButton from "../features/AddSoldierButton";
+import { SoldierFormDialog } from "../features/SoldierFormDialog";
 import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
