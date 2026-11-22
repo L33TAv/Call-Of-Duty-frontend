@@ -11,13 +11,17 @@ const getEndpoint = (resource) => {
 	throw new Error(`Unknown resource: ${resource}`);
 };
 
-export const fetchResource = async (resource, { pageParam = 1, pageSize }) => {
+export const fetchResource = async (
+	resource,
+	{ pageParam = 1, pageSize, name },
+) => {
 	const endpoint = getEndpoint(resource);
 
 	const response = await axiosInstance.get(endpoint, {
 		params: {
 			page: pageParam,
 			limit: pageSize,
+			...(name?.trim() && { name: name.trim() }),
 		},
 	});
 
