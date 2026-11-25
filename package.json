@@ -18,6 +18,7 @@
 		"axios": "^1.21.1",
 		"@tanstack/react-table": "^9.3.1",
 		"@tanstack/react-virtual": "^3.14.27",
+		"ol": "^10.11.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"react-hook-form": "^7.91.0",
