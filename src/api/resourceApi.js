@@ -37,6 +37,14 @@ export const fetchResource = async (
 	return response.data;
 };
 
+export const fetchAllDuties = async () => {
+	const response = await fetch(`/duties`);
+
+	if (!response.ok) throw new Error("Network response was not ok");
+
+	return response.json();
+};
+
 export const postResource = async (resource, data) => {
 	const endpoint = getEndpoint(resource);
 
