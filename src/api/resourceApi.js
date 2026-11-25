@@ -13,7 +13,7 @@ const getEndpoint = (resource) => {
 
 export const fetchResource = async (
 	resource,
-	{ pageParam = 1, pageSize, name },
+	{ pageParam = 1, pageSize, name, sortBy, sortOrder = "asc" },
 ) => {
 	const endpoint = getEndpoint(resource);
 
@@ -22,6 +22,7 @@ export const fetchResource = async (
 			page: pageParam,
 			limit: pageSize,
 			...(name?.trim() && { name: name.trim() }),
+			...(sortBy && { sortBy, sortOrder }),
 		},
 	});
 
