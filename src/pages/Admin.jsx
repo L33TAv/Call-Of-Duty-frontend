@@ -1,4 +1,4 @@
-import { Box, Tab, Tabs } from "@mui/material";
+import { Box, Stack, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
 import DutiesMap from "../components/DutiesMap";
 import DutyFormDialog from "../components/duties/DutyFormDialog";
@@ -40,19 +40,19 @@ export default function AdminPage() {
 				))}
 			</Tabs>
 
-			<Box
+			<Stack
+				spacing={4}
 				sx={{
 					width: "90%",
 					maxWidth: 1400,
 					mx: "auto",
 					mt: 2,
-					overflowX: "auto",
 				}}
 			>
 				<ResourceTable key={tableProps.type} {...tableProps} />
 
-				{ExtraComponent && <ExtraComponent />}
-			</Box>
+				{tab === 1 && <DutiesMap />}
+			</Stack>
 		</Box>
 	);
 }
