@@ -15,7 +15,7 @@ import {
 import { useCallBack, useState } from "react";
 import { Link } from "react-router-dom";
 
-export default function NavBar() {
+const NavBar = () => {
 	const [isOpen, setIsOpen] = useState(false);
 
 	const handleDrawerToggle = useCallBack(() => {
@@ -103,4 +103,6 @@ export default function NavBar() {
 			</Toolbar>
 		</AppBar>
 	);
-}
+};
+
+export default NavBar;
