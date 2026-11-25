@@ -1,5 +1,6 @@
 import { Box, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
+import DutiesMap from "../components/DutiesMap";
 import DutyFormDialog from "../components/duties/DutyFormDialog";
 import ResourceTable from "../components/ResourceTable";
 import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
@@ -18,12 +19,13 @@ const ADMIN_TABS = [
 		label: "duty",
 		FormDialog: DutyFormDialog,
 		columns: dutiesColumns,
+		ExtraComponent: DutiesMap,
 	},
 ];
 
 export default function AdminPage() {
 	const [tab, setTab] = useState(0);
-	const activeTab = ADMIN_TABS[tab];
+	const { ExtraComponent, ...tableProps } = ADMIN_TABS[tab];
 
 	return (
 		<Box>
@@ -47,7 +49,9 @@ export default function AdminPage() {
 					overflowX: "auto",
 				}}
 			>
-				<ResourceTable key={activeTab.type} {...activeTab} />
+				<ResourceTable key={tableProps.type} {...tableProps} />
+
+				{ExtraComponent && <ExtraComponent />}
 			</Box>
 		</Box>
 	);
