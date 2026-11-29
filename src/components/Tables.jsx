@@ -23,8 +23,7 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
-import { deleteDuty, fetchDuties } from "../api/duties";
-import { deleteSoldier, fetchSoldiers } from "../api/soldiers";
+import { deleteResource, fetchResource } from "../api/resourceApi";
 import { DutyFormDialog } from "../features/DutyFormDialog";
 import { SoldierFormDialog } from "../features/SoldierFormDialog";
 import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
@@ -222,7 +221,7 @@ export function ResourceTable({ type }) {
 				: undefined;
 
 			if (isSoldierTable) {
-				return fetchSoldiers({
+				return fetchResource("soldiers", {
 					pageParam,
 					pageSize: PAGE_SIZE,
 					sortBy,
@@ -230,7 +229,12 @@ export function ResourceTable({ type }) {
 				});
 			}
 
-			return fetchDuties({ pageParam, pageSize: PAGE_SIZE, sortBy, sortOrder });
+			return fetchResource("duties", {
+				pageParam,
+				pageSize: PAGE_SIZE,
+				sortBy,
+				sortOrder,
+			});
 		},
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) => {
@@ -241,7 +245,7 @@ export function ResourceTable({ type }) {
 	});
 
 	const deleteMutation = useMutation({
-		mutationFn: isSoldierTable ? deleteSoldier : deleteDuty,
+		mutationFn: deleteResource,
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({
@@ -294,7 +298,11 @@ export function ResourceTable({ type }) {
 						setEditingTask(row.original);
 						setEditOpen(true);
 					},
-					onDelete: (row) => deleteMutation.mutate(row.original._id),
+					onDelete: (row) =>
+						deleteMutation.mutate({
+							resource: isSoldierTable ? "soldiers" : "duties",
+							id: row.original._id,
+						}),
 				}}
 				tableContainerRef={tableContainerRef}
 				loadMoreRef={loadMoreRef}
