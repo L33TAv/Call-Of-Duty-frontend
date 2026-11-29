@@ -1,0 +1,45 @@
+import axios from "axios";
+
+const axiosInstance = axios.create({
+	timeout: 10000,
+});
+
+const getEndpoint = (resource) => {
+	if (resource === "duties") return "/duties";
+	if (resource === "soldiers") return "/soldiers";
+
+	throw new Error(`Unknown resource: ${resource}`);
+};
+
+export const fetchResource = async (resource, { pageParam = 1, pageSize }) => {
+	const endpoint = getEndpoint(resource);
+
+	const response = await axiosInstance.get(endpoint, {
+		params: {
+			page: pageParam,
+			limit: pageSize,
+		},
+	});
+
+	return response.data;
+};
+
+export const postResource = async (resource, data) => {
+	const endpoint = getEndpoint(resource);
+
+	const response = await axiosInstance.post(endpoint, data);
+
+	return response.data;
+};
+
+export const deleteResource = async ({ resource, id }) => {
+	const endpoint = getEndpoint(resource);
+	const response = await axiosInstance.delete(`${endpoint}/${id}`);
+	return response.data;
+};
+
+export const patchResource = async (resource, { paramId, newData }) => {
+	const endpoint = getEndpoint(resource);
+	const response = await axiosInstance.patch(`${endpoint}/${paramId}`, newData);
+	return response.data;
+};

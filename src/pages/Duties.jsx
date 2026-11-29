@@ -17,7 +17,7 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { deleteDuty, fetchDuties } from "../api/duties";
+import { deleteResource, fetchResource } from "../api/resourceApi";
 import AddDutiesButton from "../components/AddDutiesButton";
 import { DutyCard } from "../components/Card";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
@@ -43,7 +43,8 @@ export default function DutiesPage() {
 		error,
 	} = useInfiniteQuery({
 		queryKey: ["duties"],
-		queryFn: ({ pageParam }) => fetchDuties({ pageParam, pageSize: PAGE_SIZE }),
+		queryFn: ({ pageParam }) =>
+			fetchResource("duties", { pageParam, pageSize: PAGE_SIZE }),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) => {
 			if (lastPage.length < PAGE_SIZE) return undefined;
@@ -55,7 +56,7 @@ export default function DutiesPage() {
 	const queryClient = useQueryClient();
 
 	const deleteMutation = useMutation({
-		mutationFn: deleteDuty,
+		mutationFn: deleteResource,
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["duties"] });
@@ -90,7 +91,7 @@ export default function DutiesPage() {
 	);
 
 	const onDelete = (dutyId) => {
-		deleteMutation.mutate(dutyId);
+		deleteMutation.mutate({ resource: "duties", id: dutyId });
 	};
 
 	const loadMoreRef = useInfiniteScroll({

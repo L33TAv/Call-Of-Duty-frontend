@@ -17,7 +17,7 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { deleteSoldier, fetchSoldiers } from "../api/soldiers";
+import { deleteResource, fetchResource } from "../api/resourceApi";
 import AddSoldierButton from "../components/AddSoldierButton";
 import { SoldierCard } from "../components/Card";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
@@ -44,7 +44,7 @@ export default function SoldiersPage() {
 	} = useInfiniteQuery({
 		queryKey: ["soldiers"],
 		queryFn: ({ pageParam }) =>
-			fetchSoldiers({ pageParam, pageSize: PAGE_SIZE }),
+			fetchResource("soldiers", { pageParam, pageSize: PAGE_SIZE }),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) => {
 			if (lastPage.length < PAGE_SIZE) return undefined;
@@ -65,7 +65,7 @@ export default function SoldiersPage() {
 	const queryClient = useQueryClient();
 
 	const deleteMutation = useMutation({
-		mutationFn: deleteSoldier,
+		mutationFn: deleteResource,
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
@@ -90,7 +90,7 @@ export default function SoldiersPage() {
 	});
 
 	const onDelete = (soldierId) => {
-		deleteMutation.mutate(soldierId);
+		deleteMutation.mutate({ resource: "soldiers", id: soldierId });
 	};
 
 	const loadMoreRef = useInfiniteScroll({

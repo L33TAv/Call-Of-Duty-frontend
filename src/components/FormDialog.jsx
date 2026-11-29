@@ -12,8 +12,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { patchDuty, postDuty } from "../api/duties";
-import { patchSoldier, postSoldier } from "../api/soldiers";
+import { patchResource, postResource } from "../api/resourceApi";
 
 const RANK_NAMES = [
 	"private",
@@ -81,8 +80,11 @@ const SoldierFormDialog = ({
 	const addMutation = useMutation({
 		mutationFn: (data) =>
 			isEdit
-				? patchSoldier({ soldierId: soldier._id, newSoldier: data })
-				: postSoldier(data),
+				? patchResource("soldiers", {
+						paramId: soldier._id,
+						newData: data,
+					})
+				: postResource("soldiers", data),
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
@@ -280,7 +282,9 @@ const DutyFormDialog = ({ open, duty, setShowToast, setDuty, setOpen }) => {
 
 	const addMutation = useMutation({
 		mutationFn: (data) =>
-			isEdit ? patchDuty({ dutyId: duty._id, newDuty: data }) : postDuty(data),
+			isEdit
+				? patchResource("duties", { paramId: duty._id, newData: data })
+				: postResource("duties", data),
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["duties"] });
