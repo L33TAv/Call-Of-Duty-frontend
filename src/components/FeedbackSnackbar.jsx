@@ -4,13 +4,13 @@ import { Alert, Snackbar } from "@mui/material";
 const FeedbackSnackbar = ({ handleShowToast, showToast }) => {
 	return (
 		<Snackbar
-			open={showToast.open}
+			open={showToast.isOpen}
 			autoHideDuration={2000}
-			onClose={() => handleShowToast({ ...showToast, open: false })}
+			onClose={() => handleShowToast({ ...showToast, isOpen: false })}
 			anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
 		>
 			<Alert
-				onClose={() => handleShowToast({ ...showToast, open: false })}
+				onClose={() => handleShowToast({ ...showToast, isOpen: false })}
 				severity={showToast?.severity || "info"}
 				variant="filled"
 				icon={

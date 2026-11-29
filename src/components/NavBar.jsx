@@ -17,11 +17,12 @@ import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 
 const NavBar = () => {
-	const [isOpen, setIsOpen] = useState(false);
+	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
 	const handleDrawerToggle = useCallback(() => {
-		setIsOpen((prev) => !prev);
+		setIsDrawerOpen((prev) => !prev);
 	}, []);
+
 
 	return (
 		<AppBar position="sticky" color="primary" elevation={2}>
@@ -88,7 +89,7 @@ const NavBar = () => {
 						<MenuIcon />
 					</IconButton>
 				</Box>
-				<Drawer anchor="right" open={isOpen} onClose={handleDrawerToggle}>
+				<Drawer anchor="right" open={isDrawerOpen} onClose={handleDrawerToggle}>
 					<Box onClick={handleDrawerToggle} sx={{ width: 200, pt: 2 }}>
 						<List>
 							<ListItem disablePadding>

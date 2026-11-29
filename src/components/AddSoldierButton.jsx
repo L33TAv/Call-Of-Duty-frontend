@@ -1,17 +1,15 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Button } from "@mui/material";
 import { useState } from "react";
-import FeedbackSnackbar from "./FeedbackSnackbar";
 import { SoldierFormDialog } from "./FormDialog";
 
 const AddSoldierButton = () => {
-	const [open, setOpen] = useState(false);
-	const [showToast, setShowToast] = useState({ open: false });
+	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
 	return (
 		<>
 			<Button
-				onClick={() => setOpen(true)}
+				onClick={() => setIsAddDialogOpen(true)}
 				variant="contained"
 				color="secondary"
 				size="small"
@@ -27,12 +25,9 @@ const AddSoldierButton = () => {
 			</Button>
 
 			<SoldierFormDialog
-				open={open}
-				setShowToast={setShowToast}
-				setOpen={setOpen}
+				isOpen={isAddDialogOpen}
+				setIsOpen={setIsAddDialogOpen}
 			/>
-
-			<FeedbackSnackbar showToast={showToast} handleShowToast={setShowToast} />
 		</>
 	);
 };

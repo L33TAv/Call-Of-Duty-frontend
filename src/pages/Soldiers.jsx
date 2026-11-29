@@ -29,9 +29,11 @@ import useInfiniteScroll from "../hooks/useInfiniteScroll";
 const PAGE_SIZE = 15;
 
 export default function SoldiersPage() {
-	const [selectedSoldier, setSelectedSoldier] = useState({ open: false });
-	const [showToast, setShowToast] = useState({ open: false });
-	const [open, setOpen] = useState(false);
+	const [selectedSoldier, setSelectedSoldier] = useState({
+		isDetailsOpen: false,
+	});
+	const [showToast, setShowToast] = useState({ isOpen: false });
+	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
 	const {
 		data,
@@ -70,10 +72,10 @@ export default function SoldiersPage() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
 
-			setSelectedSoldier({ ...selectedSoldier, open: false });
+			setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false });
 
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: "Soldier deleted successfully!",
 				severity: "success",
 				isDelete: true,
@@ -82,7 +84,7 @@ export default function SoldiersPage() {
 
 		onError: (error) => {
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: error.message || "Failed to delete soldier. Please try again.",
 				severity: "error",
 			});
@@ -162,8 +164,10 @@ export default function SoldiersPage() {
 				</Box>
 			)}
 			<Dialog
-				open={Boolean(selectedSoldier.open)}
-				onClose={() => setSelectedSoldier({ ...selectedSoldier, open: false })}
+				open={Boolean(selectedSoldier.isDetailsOpen)}
+				onClose={() =>
+					setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false })
+				}
 				fullWidth
 				sx={{
 					"& .MuiDialog-paper": {
@@ -194,9 +198,9 @@ export default function SoldiersPage() {
 					<Button
 						color="info"
 						onClick={() => {
-							setOpen(true);
+							setIsEditDialogOpen(true);
 						}}
-						disabled={open}
+						disabled={isEditDialogOpen}
 					>
 						Edit
 					</Button>
@@ -211,7 +215,7 @@ export default function SoldiersPage() {
 					</Button>
 					<Button
 						onClick={() =>
-							setSelectedSoldier({ ...selectedSoldier, open: false })
+							setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false })
 						}
 					>
 						Close
@@ -219,8 +223,8 @@ export default function SoldiersPage() {
 				</DialogActions>
 			</Dialog>
 			<SoldierFormDialog
-				open={open}
-				setOpen={setOpen}
+				isOpen={isEditDialogOpen}
+				setIsOpen={setIsEditDialogOpen}
 				soldier={selectedSoldier}
 				setSoldier={setSelectedSoldier}
 				setShowToast={setShowToast}

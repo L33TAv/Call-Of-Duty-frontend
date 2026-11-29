@@ -29,9 +29,9 @@ import useInfiniteScroll from "../hooks/useInfiniteScroll";
 const PAGE_SIZE = 15;
 
 export default function DutiesPage() {
-	const [selectedDuty, setSelectedDuty] = useState({ open: false });
-	const [showToast, setShowToast] = useState({ open: false });
-	const [open, setOpen] = useState(false);
+	const [selectedDuty, setSelectedDuty] = useState({ isDetailsOpen: false });
+	const [showToast, setShowToast] = useState({ isOpen: false });
+	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
 	const {
 		data,
@@ -61,10 +61,10 @@ export default function DutiesPage() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["duties"] });
 
-			setSelectedDuty({ open: false });
+			setSelectedDuty({ isDetailsOpen: false });
 
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: "Duty deleted successfully!",
 				severity: "success",
 				isDelete: true,
@@ -73,7 +73,7 @@ export default function DutiesPage() {
 
 		onError: (error) => {
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: error.message || "Failed to delete duty. Please try again.",
 				severity: "error",
 			});
@@ -160,8 +160,10 @@ export default function DutiesPage() {
 			)}
 
 			<Dialog
-				open={Boolean(selectedDuty.open)}
-				onClose={() => setSelectedDuty({ ...selectedDuty, open: false })}
+				open={Boolean(selectedDuty.isDetailsOpen)}
+				onClose={() =>
+					setSelectedDuty({ ...selectedDuty, isDetailsOpen: false })
+				}
 				fullWidth
 				sx={{
 					"& .MuiDialog-paper": {
@@ -229,9 +231,9 @@ export default function DutiesPage() {
 					<Button
 						color="info"
 						onClick={() => {
-							setOpen(true);
+							setIsEditDialogOpen(true);
 						}}
-						disabled={open}
+						disabled={isEditDialogOpen}
 					>
 						Edit
 					</Button>
@@ -245,7 +247,9 @@ export default function DutiesPage() {
 						{deleteMutation.isPending ? "Deleting..." : "Delete"}
 					</Button>
 					<Button
-						onClick={() => setSelectedDuty({ ...selectedDuty, open: false })}
+						onClick={() =>
+							setSelectedDuty({ ...selectedDuty, isDetailsOpen: false })
+						}
 					>
 						Close
 					</Button>
@@ -253,8 +257,8 @@ export default function DutiesPage() {
 			</Dialog>
 
 			<DutyFormDialog
-				open={open}
-				setOpen={setOpen}
+				isOpen={isEditDialogOpen}
+				setIsOpen={setIsEditDialogOpen}
 				duty={selectedDuty}
 				setDuty={setSelectedDuty}
 				setShowToast={setShowToast}

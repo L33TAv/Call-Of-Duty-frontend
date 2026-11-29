@@ -30,7 +30,7 @@ const SoldierCard = ({ soldier, onSelect }) => {
 	return (
 		<Card
 			variant="outlined"
-			onClick={() => onSelect?.({ ...soldier, open: true })}
+			onClick={() => onSelect?.({ ...soldier, isDetailsOpen: true })}
 			sx={CARD_SX}
 		>
 			<CardContent
@@ -102,7 +102,7 @@ const DutyCard = ({ duty, onSelect }) => {
 	return (
 		<Card
 			variant="outlined"
-			onClick={() => onSelect?.({ ...duty, open: true })}
+			onClick={() => onSelect?.({ ...duty, isDetailsOpen: true })}
 			sx={{
 				...CARD_SX,
 				"&:hover": {

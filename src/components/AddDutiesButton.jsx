@@ -1,17 +1,15 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Button } from "@mui/material";
 import { useState } from "react";
-import FeedbackSnackbar from "./FeedbackSnackbar";
 import { DutyFormDialog } from "./FormDialog";
 
 const AddDutiesButton = () => {
-	const [open, setOpen] = useState(false);
-	const [showToast, setShowToast] = useState({ open: false });
+	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
 	return (
 		<>
 			<Button
-				onClick={() => setOpen(true)}
+				onClick={() => setIsAddDialogOpen(true)}
 				variant="contained"
 				color="secondary"
 				size="small"
@@ -26,13 +24,7 @@ const AddDutiesButton = () => {
 				Add a duty
 			</Button>
 
-			<DutyFormDialog
-				open={open}
-				setShowToast={setShowToast}
-				setOpen={setOpen}
-			/>
-
-			<FeedbackSnackbar showToast={showToast} handleShowToast={setShowToast} />
+			<DutyFormDialog isOpen={isAddDialogOpen} setIsOpen={setIsAddDialogOpen} />
 		</>
 	);
 };
