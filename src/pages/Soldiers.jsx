@@ -1,13 +1,8 @@
 import {
 	Alert,
 	Box,
-	Button,
 	CircularProgress,
 	Container,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
 	Typography,
 } from "@mui/material";
 import {
@@ -31,9 +26,11 @@ import useInfiniteScroll from "../hooks/useInfiniteScroll";
 const PAGE_SIZE = 15;
 
 export default function SoldiersPage() {
-	const [selectedSoldier, setSelectedSoldier] = useState({ open: false });
+	const [selectedSoldier, setSelectedSoldier] = useState({
+		isDetailsOpen: false,
+	});
 	const [showToast, setShowToast] = useState({ open: false });
-	const [open, setOpen] = useState(false);
+	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
 	const [searchParams] = useSearchParams();
 
@@ -76,7 +73,7 @@ export default function SoldiersPage() {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
 
-			setSelectedSoldier({ ...selectedSoldier, open: false });
+			setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false });
 
 			setShowToast({
 				open: true,
@@ -170,69 +167,17 @@ export default function SoldiersPage() {
 							<CircularProgress size={28} color="primary" />
 						</Box>
 					)}
-					<Dialog
-						open={Boolean(selectedSoldier.open)}
-						onClose={() =>
-							setSelectedSoldier({ ...selectedSoldier, open: false })
-						}
-						fullWidth
-						sx={{
-							"& .MuiDialog-paper": {
-								maxWidth: {
-									xs: "95%",
-									sm: "500px",
-									md: "700px",
-								},
-							},
-						}}
-					>
-						<DialogTitle>{selectedSoldier?.name}</DialogTitle>
-						<DialogContent dividers>
-							<Typography variant="body2" sx={{ mb: 1 }}>
-								<strong>ID:</strong> {selectedSoldier?._id}
-							</Typography>
-							<Typography variant="body2" sx={{ mb: 1 }}>
-								<strong>Rank:</strong>{" "}
-								{selectedSoldier?.rank?.name || "Unknown"}
-							</Typography>
-							<Typography variant="body2">
-								<strong>Limitations:</strong>
-							</Typography>
-							<Typography variant="body2" color="text.secondary">
-								{selectedSoldier?.limitations?.join(", ") || "None"}
-							</Typography>
-						</DialogContent>
-						<DialogActions>
-							<Button
-								color="info"
-								onClick={() => {
-									setOpen(true);
-								}}
-								disabled={open}
-							>
-								Edit
-							</Button>
-							<Button
-								color="error"
-								onClick={() => {
-									onDelete(selectedSoldier._id);
-								}}
-								disabled={deleteMutation.isPending}
-							>
-								{deleteMutation.isPending ? "Deleting..." : "Delete"}
-							</Button>
-							<Button
-								onClick={() =>
-									setSelectedSoldier({ ...selectedSoldier, open: false })
-								}
-							>
-								Close
-							</Button>
-						</DialogActions>
-					</Dialog>
+					<SoldierInfoDialog
+						selectedSoldier={selectedSoldier}
+						setSelectedSoldier={setSelectedSoldier}
+						onDelete={onDelete}
+						deleteMutation={deleteMutation}
+						isEditDialogOpen={isEditDialogOpen}
+						setIsEditDialogOpen={setIsEditDialogOpen}
+					/>
 					<SoldierFormDialog
-						isOpen={open}
-						setIsOpen={setOpen}
+						isOpen={isEditDialogOpen}
+						setIsOpen={setIsEditDialogOpen}
 						soldier={selectedSoldier}
 						setSoldier={setSelectedSoldier}
 					/>
