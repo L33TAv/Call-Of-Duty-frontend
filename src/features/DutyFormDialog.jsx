@@ -12,7 +12,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { patchResource, postResource } from "../api/resourceApi";
-import FeedbackSnackbar from "./FeedbackSnackbar";
+import FeedbackSnackbar from "../components/FeedbackSnackbar";
 
 const RANK_NAMES = [
 	"private",
