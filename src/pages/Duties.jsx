@@ -5,14 +5,10 @@ import {
 	Container,
 	Typography,
 } from "@mui/material";
-import {
-	useInfiniteQuery,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { deleteResource, fetchResource } from "../api/resourceApi";
+import { fetchResource } from "../api/resourceApi";
 import AddDutiesButton from "../components/AddDutiesButton";
 import { DutyCard } from "../components/Card";
 import DutyInfoDialog from "../components/DutyInfoDialog";
@@ -20,6 +16,7 @@ import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import { DutyFormDialog } from "../components/FormDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
+import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 const PAGE_SIZE = 15;
@@ -49,16 +46,9 @@ export default function DutiesPage() {
 		},
 	});
 
-	const queryClient = useQueryClient();
-
-	const deleteMutation = useMutation({
-		mutationFn: deleteResource,
-
+	const deleteMutation = useDeleteResource("duties", {
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["duties"] });
-
-			setSelectedDuty({ isDetailsOpen: false });
-
+			setSelectedDuty({ ...selectedDuty, isDetailsOpen: false });
 			setShowToast({
 				isOpen: true,
 				message: "Duty deleted successfully!",
@@ -66,7 +56,6 @@ export default function DutiesPage() {
 				isDelete: true,
 			});
 		},
-
 		onError: (error) => {
 			setShowToast({
 				isOpen: true,
@@ -87,7 +76,7 @@ export default function DutiesPage() {
 	);
 
 	const onDelete = (dutyId) => {
-		deleteMutation.mutate({ resource: "duties", id: dutyId });
+		deleteMutation.mutate(dutyId);
 	};
 
 	const loadMoreRef = useInfiniteScroll({

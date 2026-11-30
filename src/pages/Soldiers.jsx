@@ -5,14 +5,10 @@ import {
 	Container,
 	Typography,
 } from "@mui/material";
-import {
-	useInfiniteQuery,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { deleteResource, fetchResource } from "../api/resourceApi";
+import { fetchResource } from "../api/resourceApi";
 import AddSoldierButton from "../components/AddSoldierButton";
 import { SoldierCard } from "../components/Card";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
@@ -20,6 +16,7 @@ import { SoldierFormDialog } from "../components/FormDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
 import SoldierInfoDialog from "../components/SoldierInfoDialog";
+import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 const PAGE_SIZE = 15;
@@ -60,14 +57,8 @@ export default function SoldiersPage() {
 		soldier.name.toLowerCase().includes(soldierQuery.toLowerCase()),
 	);
 
-	const queryClient = useQueryClient();
-
-	const deleteMutation = useMutation({
-		mutationFn: deleteResource,
-
+	const deleteMutation = useDeleteResource("soldiers", {
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
-
 			setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false });
 
 			setShowToast({
@@ -77,7 +68,6 @@ export default function SoldiersPage() {
 				isDelete: true,
 			});
 		},
-
 		onError: (error) => {
 			setShowToast({
 				isOpen: true,
@@ -88,7 +78,7 @@ export default function SoldiersPage() {
 	});
 
 	const onDelete = (soldierId) => {
-		deleteMutation.mutate({ resource: "soldiers", id: soldierId });
+		deleteMutation.mutate(soldierId);
 	};
 
 	const loadMoreRef = useInfiniteScroll({
