@@ -1,13 +1,8 @@
 import {
 	Alert,
 	Box,
-	Button,
 	CircularProgress,
 	Container,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	DialogTitle,
 	Typography,
 } from "@mui/material";
 import {
@@ -20,6 +15,7 @@ import { useSearchParams } from "react-router";
 import { deleteResource, fetchResource } from "../api/resourceApi";
 import AddDutiesButton from "../components/AddDutiesButton";
 import { DutyCard } from "../components/Card";
+import DutyInfoDialog from "../components/DutyInfoDialog";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import { DutyFormDialog } from "../components/FormDialog";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -159,102 +155,14 @@ export default function DutiesPage() {
 				</Box>
 			)}
 
-			<Dialog
-				open={Boolean(selectedDuty.isDetailsOpen)}
-				onClose={() =>
-					setSelectedDuty({ ...selectedDuty, isDetailsOpen: false })
-				}
-				fullWidth
-				sx={{
-					"& .MuiDialog-paper": {
-						maxWidth: {
-							xs: "95%",
-							sm: "500px",
-							md: "700px",
-						},
-					},
-				}}
-			>
-				<DialogTitle>{selectedDuty?.name}</DialogTitle>
-				<DialogContent dividers>
-					<Typography variant="body2" sx={{ mb: 1 }}>
-						<strong>ID:</strong> {selectedDuty?._id}
-					</Typography>
-					<Typography variant="body2" sx={{ mb: 1 }}>
-						<strong>Description:</strong> {selectedDuty?.description || "None"}
-					</Typography>
-					<Typography variant="body2" sx={{ mb: 1 }}>
-						<strong>Coordinates: </strong>
-						{selectedDuty?.location?.coordinates?.join(", ") || "Unknown"}
-					</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Constraints:</strong>{" "}
-						{selectedDuty?.constraints?.join(", ") || "None"}
-					</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Start Time:</strong>{" "}
-						{new Date(selectedDuty?.startTime).toLocaleString() || "Unknown"}
-					</Typography>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>End Time:</strong>{" "}
-						{new Date(selectedDuty?.endTime).toLocaleString() || "Unknown"}
-					</Typography>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Soldiers Required:</strong>{" "}
-						{selectedDuty?.soldiersRequired || "Unknown"}
-					</Typography>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Value:</strong> {selectedDuty?.value || "Unknown"}
-					</Typography>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Soldiers:</strong>
-						{selectedDuty?.soldiers?.length > 0
-							? selectedDuty?.soldiers.join(", ")
-							: " None assigned"}
-					</Typography>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Minimum Rank:</strong>{" "}
-						{selectedDuty?.minRank || " Not assigned"}
-					</Typography>
-
-					<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-						<strong>Maximum Rank:</strong>{" "}
-						{selectedDuty?.maxRank || " Not assigned"}
-					</Typography>
-				</DialogContent>
-				<DialogActions>
-					<Button
-						color="info"
-						onClick={() => {
-							setIsEditDialogOpen(true);
-						}}
-						disabled={isEditDialogOpen}
-					>
-						Edit
-					</Button>
-					<Button
-						color="error"
-						onClick={() => {
-							onDelete(selectedDuty._id);
-						}}
-						disabled={deleteMutation.isPending}
-					>
-						{deleteMutation.isPending ? "Deleting..." : "Delete"}
-					</Button>
-					<Button
-						onClick={() =>
-							setSelectedDuty({ ...selectedDuty, isDetailsOpen: false })
-						}
-					>
-						Close
-					</Button>
-				</DialogActions>
-			</Dialog>
+			<DutyInfoDialog
+				selectedDuty={selectedDuty}
+				setSelectedDuty={setSelectedDuty}
+				onDelete={onDelete}
+				deleteMutation={deleteMutation}
+				isEditDialogOpen={isEditDialogOpen}
+				setIsEditDialogOpen={setIsEditDialogOpen}
+			/>
 
 			<DutyFormDialog
 				isOpen={isEditDialogOpen}

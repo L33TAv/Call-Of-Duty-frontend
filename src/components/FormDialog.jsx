@@ -57,7 +57,7 @@ const toDateTimeLocal = (isoString) => {
 
 const SoldierFormDialog = ({ soldier, setSoldier, setIsOpen, isOpen }) => {
 	const isEdit = Boolean(soldier?._id);
-	
+
 	const [showToast, setShowToast] = useState({ open: false });
 
 	const {
