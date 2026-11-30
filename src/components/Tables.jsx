@@ -331,3 +331,5 @@ export function ResourceTable({ type }) {
 		</>
 	);
 }
+
+export default ResourceTable;
