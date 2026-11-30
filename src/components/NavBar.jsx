@@ -14,7 +14,7 @@ import {
 	Typography,
 } from "@mui/material";
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 const NavBar = () => {
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -22,7 +22,6 @@ const NavBar = () => {
 	const handleDrawerToggle = useCallback(() => {
 		setIsDrawerOpen((prev) => !prev);
 	}, []);
-
 
 	return (
 		<AppBar position="sticky" color="primary" elevation={2}>
