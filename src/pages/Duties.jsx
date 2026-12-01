@@ -5,18 +5,15 @@ import {
 	Container,
 	Typography,
 } from "@mui/material";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { fetchResource } from "../api/resourceApi";
 import AddDutiesButton from "../components/AddDutiesButton";
 import DutyCard from "../components/DutyCard";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
+import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
-
-const PAGE_SIZE = 15;
 
 export default function DutiesPage() {
 	const {
@@ -27,17 +24,8 @@ export default function DutiesPage() {
 		isLoading,
 		isError,
 		error,
-	} = useInfiniteQuery({
-		queryKey: ["duties"],
-		queryFn: ({ pageParam }) =>
-			fetchResource("duties", { pageParam, pageSize: PAGE_SIZE }),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => {
-			if (lastPage.length < PAGE_SIZE) return undefined;
+	} = useInfiniteResource("duties");
 
-			return allPages.length + 1;
-		},
-	});
 	const [showToast, setShowToast] = useState({ isOpen: false });
 
 	const [searchParams] = useSearchParams();

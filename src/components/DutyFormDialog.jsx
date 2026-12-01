@@ -8,10 +8,9 @@ import {
 	Stack,
 	TextField,
 } from "@mui/material";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { patchResource, postResource } from "../api/resourceApi";
+import useSaveResource from "../hooks/useSaveResource";
 
 const EMPTY_DUTY_VALUES = {
 	name: "",
@@ -43,8 +42,6 @@ const DutyFormDialog = ({
 	isOpen,
 	setShowToast,
 }) => {
-	const queryClient = useQueryClient();
-
 	const isEdit = Boolean(duty?._id);
 
 	const {
@@ -58,15 +55,8 @@ const DutyFormDialog = ({
 		defaultValues: EMPTY_DUTY_VALUES,
 	});
 
-	const addMutation = useMutation({
-		mutationFn: (data) =>
-			isEdit
-				? patchResource("duties", { paramId: duty._id, newData: data })
-				: postResource("duties", data),
-
+	const addMutation = useSaveResource("duties", {
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["duties"] });
-
 			if (isEdit && setIsDetailsOpen) {
 				setIsDetailsOpen(false);
 			}
@@ -83,7 +73,6 @@ const DutyFormDialog = ({
 				severity: "success",
 			});
 		},
-
 		onError: (error) => {
 			setError("root", {
 				type: "server",
@@ -91,6 +80,8 @@ const DutyFormDialog = ({
 					error.message || "Something went wrong. Please try again later.",
 			});
 		},
+		isEdit,
+		id: duty?._id,
 	});
 
 	const onSubmit = (data) => {

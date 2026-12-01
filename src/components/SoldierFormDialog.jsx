@@ -9,10 +9,9 @@ import {
 	Stack,
 	TextField,
 } from "@mui/material";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { patchResource, postResource } from "../api/resourceApi";
+import useSaveResource from "../hooks/useSaveResource";
 
 const RANK_NAMES = [
 	"private",
@@ -52,20 +51,8 @@ const SoldierFormDialog = ({
 		defaultValues: EMPTY_SOLDIER_VALUES,
 	});
 
-	const queryClient = useQueryClient();
-
-	const addMutation = useMutation({
-		mutationFn: (data) =>
-			isEdit
-				? patchResource("soldiers", {
-						paramId: soldier._id,
-						newData: data,
-					})
-				: postResource("soldiers", data),
-
+	const addMutation = useSaveResource("soldiers", {
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
-
 			if (isEdit && setIsDetailsOpen) {
 				setIsDetailsOpen(false);
 			}
@@ -82,7 +69,6 @@ const SoldierFormDialog = ({
 				severity: "success",
 			});
 		},
-
 		onError: (error) => {
 			if (error.message === "Resource already exists") {
 				setError("_id", {
@@ -101,6 +87,8 @@ const SoldierFormDialog = ({
 				});
 			}
 		},
+		isEdit,
+		id: soldier?._id,
 	});
 
 	const onSubmit = (data) => {
