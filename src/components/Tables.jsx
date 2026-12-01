@@ -11,11 +11,7 @@ import {
 	Typography,
 } from "@mui/material";
 import TableSortLabel from "@mui/material/TableSortLabel";
-import {
-	useInfiniteQuery,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import {
 	rowSortingFeature,
 	tableFeatures,
@@ -23,10 +19,11 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
-import { deleteResource, fetchResource } from "../api/resourceApi";
+import { fetchResource } from "../api/resourceApi";
 import { DutyFormDialog } from "../features/DutyFormDialog";
 import { SoldierFormDialog } from "../features/SoldierFormDialog";
 import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
+import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 import FeedbackSnackbar from "./FeedbackSnackbar";
 import LoadingSpinner from "./LoadingSpinner";
@@ -189,13 +186,12 @@ function DataTable({
 }
 
 export function ResourceTable({ type }) {
-	const queryClient = useQueryClient();
 	const isSoldierTable = type === "soldier";
 	const resourceKey = isSoldierTable ? "soldiers" : "duties";
 
-	const [editingTask, setEditingTask] = useState({ open: false });
-	const [editOpen, setEditOpen] = useState(false);
-	const [showToast, setShowToast] = useState({ open: false });
+	const [editingTask, setEditingTask] = useState({ isDetailsOpen: false });
+	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+	const [showToast, setShowToast] = useState({ isOpen: false });
 	const tableContainerRef = useRef(null);
 
 	const [sorting, setSorting] = useState([]);
@@ -244,27 +240,20 @@ export function ResourceTable({ type }) {
 		},
 	});
 
-	const deleteMutation = useMutation({
-		mutationFn: deleteResource,
-
+	const deleteMutation = useDeleteResource(resourceKey, {
 		onSuccess: () => {
-			queryClient.invalidateQueries({
-				queryKey: [resourceKey],
-			});
-
-			setEditingTask({ open: false });
+			setEditingTask({ isDetailsOpen: false });
 
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: `${type} deleted successfully!`,
 				severity: "success",
 				isDelete: true,
 			});
 		},
-
 		onError: (error) => {
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: error.message || `Failed to delete ${type}. Please try again.`,
 				severity: "error",
 			});
@@ -296,13 +285,9 @@ export function ResourceTable({ type }) {
 				meta={{
 					onEdit: (row) => {
 						setEditingTask(row.original);
-						setEditOpen(true);
+						setIsEditDialogOpen(true);
 					},
-					onDelete: (row) =>
-						deleteMutation.mutate({
-							resource: isSoldierTable ? "soldiers" : "duties",
-							id: row.original._id,
-						}),
+					onDelete: (row) => deleteMutation.mutate(row.original._id),
 				}}
 				tableContainerRef={tableContainerRef}
 				loadMoreRef={loadMoreRef}
@@ -313,17 +298,17 @@ export function ResourceTable({ type }) {
 
 			{isSoldierTable ? (
 				<SoldierFormDialog
-					isOpen={editOpen}
+					isOpen={isEditDialogOpen}
 					soldier={editingTask}
 					setSoldier={setEditingTask}
-					setIsOpen={setEditOpen}
+					setIsOpen={setIsEditDialogOpen}
 				/>
 			) : (
 				<DutyFormDialog
-					isOpen={editOpen}
+					isOpen={isEditDialogOpen}
 					duty={editingTask}
 					setDuty={setEditingTask}
-					setIsOpen={setEditOpen}
+					setIsOpen={setIsEditDialogOpen}
 				/>
 			)}
 

@@ -5,14 +5,10 @@ import {
 	Container,
 	Typography,
 } from "@mui/material";
-import {
-	useInfiniteQuery,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { deleteResource, fetchResource } from "../api/resourceApi";
+import { fetchResource } from "../api/resourceApi";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
@@ -21,6 +17,7 @@ import SoldierInfoDialog from "../components/SoldierInfoDialog";
 import AddSoldierButton from "../features/AddSoldierButton";
 import { SoldierFormDialog } from "../features/SoldierFormDialog";
 import useDebounce from "../hooks/useDebounce";
+import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 const PAGE_SIZE = 15;
@@ -29,7 +26,7 @@ export default function SoldiersPage() {
 	const [selectedSoldier, setSelectedSoldier] = useState({
 		isDetailsOpen: false,
 	});
-	const [showToast, setShowToast] = useState({ open: false });
+	const [showToast, setShowToast] = useState({ isOpen: false });
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
 	const [searchParams] = useSearchParams();
@@ -65,27 +62,20 @@ export default function SoldiersPage() {
 
 	const soldiersData = data?.pages.flat() || [];
 
-	const queryClient = useQueryClient();
-
-	const deleteMutation = useMutation({
-		mutationFn: deleteResource,
-
+	const deleteMutation = useDeleteResource("soldiers", {
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
-
 			setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false });
 
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: "Soldier deleted successfully!",
 				severity: "success",
 				isDelete: true,
 			});
 		},
-
 		onError: (error) => {
 			setShowToast({
-				open: true,
+				isOpen: true,
 				message: error.message || "Failed to delete soldier. Please try again.",
 				severity: "error",
 			});
@@ -93,7 +83,7 @@ export default function SoldiersPage() {
 	});
 
 	const onDelete = (soldierId) => {
-		deleteMutation.mutate({ resource: "soldiers", id: soldierId });
+		deleteMutation.mutate(soldierId);
 	};
 
 	const loadMoreRef = useInfiniteScroll({
