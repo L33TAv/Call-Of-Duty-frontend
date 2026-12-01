@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Button } from "@mui/material";
 import { useState } from "react";
-import { DutyFormDialog } from "./FormDialog";
+import DutyFormDialog from "./DutyFormDialog";
 
 const AddDutiesButton = () => {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
