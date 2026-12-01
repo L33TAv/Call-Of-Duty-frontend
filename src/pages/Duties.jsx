@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { fetchResource } from "../api/resourceApi";
 import AddDutiesButton from "../components/AddDutiesButton";
-import { DutyCard } from "../components/Card";
+import DutyCard from "../components/DutyCard";
 import DutyInfoDialog from "../components/DutyInfoDialog";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import { DutyFormDialog } from "../components/FormDialog";
