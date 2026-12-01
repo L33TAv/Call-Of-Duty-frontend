@@ -22,7 +22,7 @@ const EmptyCard = ({ children, onSelect, cardInfo, isDuty }) => {
 	return (
 		<Card
 			variant="outlined"
-			onClick={() => onSelect?.({ ...cardInfo, isDetailsOpen: true })}
+			onClick={() => onSelect?.(true)}
 			sx={{
 				...CARD_SX,
 				...(isDuty && {

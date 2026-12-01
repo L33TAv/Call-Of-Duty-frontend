@@ -3,7 +3,7 @@ import { Button } from "@mui/material";
 import { useState } from "react";
 import SoldierFormDialog from "./SoldierFormDialog";
 
-const AddSoldierButton = () => {
+const AddSoldierButton = ({ setShowToast }) => {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
 	return (
@@ -27,6 +27,7 @@ const AddSoldierButton = () => {
 			<SoldierFormDialog
 				isOpen={isAddDialogOpen}
 				setIsOpen={setIsAddDialogOpen}
+				setShowToast={setShowToast}
 			/>
 		</>
 	);

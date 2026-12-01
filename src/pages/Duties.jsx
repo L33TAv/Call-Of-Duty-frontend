@@ -11,21 +11,14 @@ import { useSearchParams } from "react-router";
 import { fetchResource } from "../api/resourceApi";
 import AddDutiesButton from "../components/AddDutiesButton";
 import DutyCard from "../components/DutyCard";
-import DutyFormDialog from "../components/DutyFormDialog";
-import DutyInfoDialog from "../components/DutyInfoDialog";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
-import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 const PAGE_SIZE = 15;
 
 export default function DutiesPage() {
-	const [selectedDuty, setSelectedDuty] = useState({ isDetailsOpen: false });
-	const [showToast, setShowToast] = useState({ isOpen: false });
-	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-
 	const {
 		data,
 		fetchNextPage,
@@ -45,25 +38,7 @@ export default function DutiesPage() {
 			return allPages.length + 1;
 		},
 	});
-
-	const deleteMutation = useDeleteResource("duties", {
-		onSuccess: () => {
-			setSelectedDuty({ ...selectedDuty, isDetailsOpen: false });
-			setShowToast({
-				isOpen: true,
-				message: "Duty deleted successfully!",
-				severity: "success",
-				isDelete: true,
-			});
-		},
-		onError: (error) => {
-			setShowToast({
-				isOpen: true,
-				message: error.message || "Failed to delete duty. Please try again.",
-				severity: "error",
-			});
-		},
-	});
+	const [showToast, setShowToast] = useState({ isOpen: false });
 
 	const [searchParams] = useSearchParams();
 
@@ -74,10 +49,6 @@ export default function DutiesPage() {
 	const filteredDuties = allDuties.filter((duty) =>
 		duty.name.toLowerCase().includes(dutyQuery.toLowerCase()),
 	);
-
-	const onDelete = (dutyId) => {
-		deleteMutation.mutate(dutyId);
-	};
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -95,73 +66,61 @@ export default function DutiesPage() {
 		);
 
 	return (
-		<Container sx={{ py: 2 }}>
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "center",
-					alignItems: "center",
-					flexDirection: {
-						xs: "column",
-						sm: "row",
-					},
-					gap: 2,
-					mb: 3,
-				}}
-			>
-				<SearchBar label="Search for a duty" />
-				<AddDutiesButton />
-			</Box>
-			<Box
-				sx={{
-					gap: 2,
-					display: "grid",
-					gridTemplateColumns: {
-						xs: "repeat(1, 1fr)",
-						sm: "repeat(2, 1fr)",
-						md: "repeat(3, 1fr)",
-						lg: "repeat(4, 1fr)",
-					},
-				}}
-			>
-				{filteredDuties.map((duty) => (
-					<DutyCard key={duty._id} duty={duty} onSelect={setSelectedDuty} />
-				))}
-			</Box>
-			{filteredDuties.length === 0 && !isLoading && (
-				<Box sx={{ textAlign: "center", py: 6 }}>
-					<Typography color="text.secondary">
-						{dutyQuery
-							? `No duties found matching ${dutyQuery}`
-							: "No duties found."}
-					</Typography>
+		<>
+			<Container sx={{ py: 2 }}>
+				<Box
+					sx={{
+						display: "flex",
+						justifyContent: "center",
+						alignItems: "center",
+						flexDirection: {
+							xs: "column",
+							sm: "row",
+						},
+						gap: 2,
+						mb: 3,
+					}}
+				>
+					<SearchBar label="Search for a duty" />
+					<AddDutiesButton setShowToast={setShowToast} />
 				</Box>
-			)}
-			<div ref={loadMoreRef} style={{ height: "20px", visibility: "hidden" }} />
-			{isFetchingNextPage && (
-				<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
-					<CircularProgress size={28} color="primary" />
+				<Box
+					sx={{
+						gap: 2,
+						display: "grid",
+						gridTemplateColumns: {
+							xs: "repeat(1, 1fr)",
+							sm: "repeat(2, 1fr)",
+							md: "repeat(3, 1fr)",
+							lg: "repeat(4, 1fr)",
+						},
+					}}
+				>
+					{filteredDuties.map((duty) => (
+						<DutyCard key={duty._id} duty={duty} setShowToast={setShowToast} />
+					))}
 				</Box>
-			)}
-
-			<DutyInfoDialog
-				selectedDuty={selectedDuty}
-				setSelectedDuty={setSelectedDuty}
-				onDelete={onDelete}
-				deleteMutation={deleteMutation}
-				isEditDialogOpen={isEditDialogOpen}
-				setIsEditDialogOpen={setIsEditDialogOpen}
-			/>
-
-			<DutyFormDialog
-				isOpen={isEditDialogOpen}
-				setIsOpen={setIsEditDialogOpen}
-				duty={selectedDuty}
-				setDuty={setSelectedDuty}
-				setShowToast={setShowToast}
-			/>
+				{filteredDuties.length === 0 && !isLoading && (
+					<Box sx={{ textAlign: "center", py: 6 }}>
+						<Typography color="text.secondary">
+							{dutyQuery
+								? `No duties found matching ${dutyQuery}`
+								: "No duties found."}
+						</Typography>
+					</Box>
+				)}
+				<div
+					ref={loadMoreRef}
+					style={{ height: "20px", visibility: "hidden" }}
+				/>
+				{isFetchingNextPage && (
+					<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+						<CircularProgress size={28} color="primary" />
+					</Box>
+				)}
+			</Container>
 
 			<FeedbackSnackbar showToast={showToast} handleShowToast={setShowToast} />
-		</Container>
+		</>
 	);
 }

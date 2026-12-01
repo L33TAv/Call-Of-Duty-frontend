@@ -14,20 +14,11 @@ import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
 import SoldierCard from "../components/SoldierCard";
-import SoldierFormDialog from "../components/SoldierFormDialog";
-import SoldierInfoDialog from "../components/SoldierInfoDialog";
-import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 const PAGE_SIZE = 15;
 
 export default function SoldiersPage() {
-	const [selectedSoldier, setSelectedSoldier] = useState({
-		isDetailsOpen: false,
-	});
-	const [showToast, setShowToast] = useState({ isOpen: false });
-	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-
 	const {
 		data,
 		fetchNextPage,
@@ -47,6 +38,7 @@ export default function SoldiersPage() {
 			return allPages.length + 1;
 		},
 	});
+	const [showToast, setShowToast] = useState({ isOpen: false });
 
 	const [searchParams] = useSearchParams();
 
@@ -56,30 +48,6 @@ export default function SoldiersPage() {
 	const filteredSoldiers = allSoldiers.filter((soldier) =>
 		soldier.name.toLowerCase().includes(soldierQuery.toLowerCase()),
 	);
-
-	const deleteMutation = useDeleteResource("soldiers", {
-		onSuccess: () => {
-			setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false });
-
-			setShowToast({
-				isOpen: true,
-				message: "Soldier deleted successfully!",
-				severity: "success",
-				isDelete: true,
-			});
-		},
-		onError: (error) => {
-			setShowToast({
-				isOpen: true,
-				message: error.message || "Failed to delete soldier. Please try again.",
-				severity: "error",
-			});
-		},
-	});
-
-	const onDelete = (soldierId) => {
-		deleteMutation.mutate(soldierId);
-	};
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -97,76 +65,65 @@ export default function SoldiersPage() {
 		);
 
 	return (
-		<Container sx={{ py: 2 }}>
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "center",
-					alignItems: "center",
-					flexDirection: {
-						xs: "column",
-						sm: "row",
-					},
-					gap: 2,
-					mb: 3,
-				}}
-			>
-				<SearchBar label="Search for a soldier" />
-				<AddSoldierButton />
-			</Box>
-			<Box
-				sx={{
-					gap: 2,
-					display: "grid",
-					gridTemplateColumns: {
-						xs: "repeat(1, 1fr)",
-						sm: "repeat(2, 1fr)",
-						md: "repeat(3, 1fr)",
-						lg: "repeat(5, 1fr)",
-					},
-				}}
-			>
-				{filteredSoldiers.map((soldier) => (
-					<SoldierCard
-						key={soldier._id}
-						soldier={soldier}
-						onSelect={setSelectedSoldier}
-					/>
-				))}
-			</Box>
-			{filteredSoldiers.length === 0 && !isLoading && (
-				<Box sx={{ textAlign: "center", py: 6 }}>
-					<Typography color="text.secondary">
-						{soldierQuery
-							? `No soldiers found matching ${soldierQuery}`
-							: "No soldiers found."}
-					</Typography>
+		<>
+			<Container sx={{ py: 2 }}>
+				<Box
+					sx={{
+						display: "flex",
+						justifyContent: "center",
+						alignItems: "center",
+						flexDirection: {
+							xs: "column",
+							sm: "row",
+						},
+						gap: 2,
+						mb: 3,
+					}}
+				>
+					<SearchBar label="Search for a soldier" />
+					<AddSoldierButton setShowToast={setShowToast} />
 				</Box>
-			)}
-			<div ref={loadMoreRef} style={{ height: "20px", visibility: "hidden" }} />
-			{isFetchingNextPage && (
-				<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
-					<CircularProgress size={28} color="primary" />
+				<Box
+					sx={{
+						gap: 2,
+						display: "grid",
+						gridTemplateColumns: {
+							xs: "repeat(1, 1fr)",
+							sm: "repeat(2, 1fr)",
+							md: "repeat(3, 1fr)",
+							lg: "repeat(5, 1fr)",
+						},
+					}}
+				>
+					{filteredSoldiers.map((soldier) => (
+						<SoldierCard
+							key={soldier._id}
+							soldier={soldier}
+							setShowToast={setShowToast}
+						/>
+					))}
 				</Box>
-			)}
+				{filteredSoldiers.length === 0 && !isLoading && (
+					<Box sx={{ textAlign: "center", py: 6 }}>
+						<Typography color="text.secondary">
+							{soldierQuery
+								? `No soldiers found matching ${soldierQuery}`
+								: "No soldiers found."}
+						</Typography>
+					</Box>
+				)}
+				<div
+					ref={loadMoreRef}
+					style={{ height: "20px", visibility: "hidden" }}
+				/>
+				{isFetchingNextPage && (
+					<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+						<CircularProgress size={28} color="primary" />
+					</Box>
+				)}
+			</Container>
 
-			<SoldierInfoDialog
-				selectedSoldier={selectedSoldier}
-				setSelectedSoldier={setSelectedSoldier}
-				onDelete={onDelete}
-				deleteMutation={deleteMutation}
-				isEditDialogOpen={isEditDialogOpen}
-				setIsEditDialogOpen={setIsEditDialogOpen}
-			/>
-
-			<SoldierFormDialog
-				isOpen={isEditDialogOpen}
-				setIsOpen={setIsEditDialogOpen}
-				soldier={selectedSoldier}
-				setSoldier={setSelectedSoldier}
-				setShowToast={setShowToast}
-			/>
 			<FeedbackSnackbar showToast={showToast} handleShowToast={setShowToast} />
-		</Container>
+		</>
 	);
 }

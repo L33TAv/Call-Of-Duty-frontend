@@ -6,21 +6,43 @@ import {
 	DialogTitle,
 	Typography,
 } from "@mui/material";
+import useDeleteResource from "../hooks/useDeleteResource";
 
 const SoldierInfoDialog = ({
 	selectedSoldier,
-	setSelectedSoldier,
-	onDelete,
-	deleteMutation,
 	isEditDialogOpen,
 	setIsEditDialogOpen,
+	setIsDetailsOpen,
+	isDetailsOpen,
+	setShowToast,
 }) => {
+	const deleteMutation = useDeleteResource("soldiers", {
+		onSuccess: () => {
+			setIsDetailsOpen(false);
+			setShowToast({
+				isOpen: true,
+				message: "Soldier deleted successfully!",
+				severity: "success",
+				isDelete: true,
+			});
+		},
+		onError: (error) => {
+			setShowToast({
+				isOpen: true,
+				message: error.message || "Failed to delete soldier. Please try again.",
+				severity: "error",
+			});
+		},
+	});
+
+	const onDelete = (soldierId) => {
+		deleteMutation.mutate(soldierId);
+	};
+
 	return (
 		<Dialog
-			open={Boolean(selectedSoldier.isDetailsOpen)}
-			onClose={() =>
-				setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false })
-			}
+			open={isDetailsOpen}
+			onClose={() => setIsDetailsOpen(false)}
 			fullWidth
 			sx={{
 				"& .MuiDialog-paper": {
@@ -66,13 +88,7 @@ const SoldierInfoDialog = ({
 				>
 					{deleteMutation.isPending ? "Deleting..." : "Delete"}
 				</Button>
-				<Button
-					onClick={() =>
-						setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false })
-					}
-				>
-					Close
-				</Button>
+				<Button onClick={() => setIsDetailsOpen(false)}>Close</Button>
 			</DialogActions>
 		</Dialog>
 	);

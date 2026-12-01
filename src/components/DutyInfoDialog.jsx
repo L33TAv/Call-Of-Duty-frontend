@@ -6,19 +6,43 @@ import {
 	DialogTitle,
 	Typography,
 } from "@mui/material";
+import useDeleteResource from "../hooks/useDeleteResource";
 
 const DutyInfoDialog = ({
 	selectedDuty,
-	setSelectedDuty,
-	onDelete,
-	deleteMutation,
 	isEditDialogOpen,
 	setIsEditDialogOpen,
+	setIsDetailsOpen,
+	isDetailsOpen,
+	setShowToast,
 }) => {
+	const deleteMutation = useDeleteResource("duties", {
+		onSuccess: () => {
+			setIsDetailsOpen(false);
+			setShowToast({
+				isOpen: true,
+				message: "Duty deleted successfully!",
+				severity: "success",
+				isDelete: true,
+			});
+		},
+		onError: (error) => {
+			setShowToast({
+				isOpen: true,
+				message: error.message || "Failed to delete duty. Please try again.",
+				severity: "error",
+			});
+		},
+	});
+
+	const onDelete = (dutyId) => {
+		deleteMutation.mutate(dutyId);
+	};
+
 	return (
 		<Dialog
-			open={Boolean(selectedDuty.isDetailsOpen)}
-			onClose={() => setSelectedDuty({ ...selectedDuty, isDetailsOpen: false })}
+			open={isDetailsOpen}
+			onClose={() => setIsDetailsOpen(false)}
 			fullWidth
 			sx={{
 				"& .MuiDialog-paper": {
@@ -103,13 +127,7 @@ const DutyInfoDialog = ({
 				>
 					{deleteMutation.isPending ? "Deleting..." : "Delete"}
 				</Button>
-				<Button
-					onClick={() =>
-						setSelectedDuty({ ...selectedDuty, isDetailsOpen: false })
-					}
-				>
-					Close
-				</Button>
+				<Button onClick={() => setIsDetailsOpen(false)}>Close</Button>
 			</DialogActions>
 		</Dialog>
 	);

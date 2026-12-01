@@ -3,7 +3,7 @@ import { Button } from "@mui/material";
 import { useState } from "react";
 import DutyFormDialog from "./DutyFormDialog";
 
-const AddDutiesButton = () => {
+const AddDutiesButton = ({ setShowToast }) => {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
 	return (
@@ -24,7 +24,11 @@ const AddDutiesButton = () => {
 				Add a duty
 			</Button>
 
-			<DutyFormDialog isOpen={isAddDialogOpen} setIsOpen={setIsAddDialogOpen} />
+			<DutyFormDialog
+				isOpen={isAddDialogOpen}
+				setIsOpen={setIsAddDialogOpen}
+				setShowToast={setShowToast}
+			/>
 		</>
 	);
 };

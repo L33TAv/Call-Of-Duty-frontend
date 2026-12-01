@@ -10,10 +10,9 @@ import {
 	TextField,
 } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { patchResource, postResource } from "../api/resourceApi";
-import FeedbackSnackbar from "./FeedbackSnackbar";
 
 const RANK_NAMES = [
 	"private",
@@ -32,10 +31,14 @@ const EMPTY_SOLDIER_VALUES = {
 	limitations: "",
 };
 
-const SoldierFormDialog = ({ soldier, setSoldier, setIsOpen, isOpen }) => {
+const SoldierFormDialog = ({
+	soldier,
+	setIsDetailsOpen,
+	setIsOpen,
+	isOpen,
+	setShowToast,
+}) => {
 	const isEdit = Boolean(soldier?._id);
-
-	const [showToast, setShowToast] = useState({ open: false });
 
 	const {
 		register,
@@ -63,8 +66,8 @@ const SoldierFormDialog = ({ soldier, setSoldier, setIsOpen, isOpen }) => {
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ["soldiers"] });
 
-			if (isEdit && setSoldier) {
-				setSoldier({ ...soldier, isDetailsOpen: false });
+			if (isEdit && setIsDetailsOpen) {
+				setIsDetailsOpen(false);
 			}
 
 			setIsOpen(false);
@@ -124,122 +127,117 @@ const SoldierFormDialog = ({ soldier, setSoldier, setIsOpen, isOpen }) => {
 	}, [isOpen, isEdit, soldier, reset]);
 
 	return (
-		<>
-			<Dialog open={isOpen} onClose={handleClose} maxWidth="xs" fullWidth>
-				<DialogTitle>
-					{isEdit ? "Edit Soldier" : "Add a New Soldier"}
-				</DialogTitle>
-				<form onSubmit={handleSubmit(onSubmit)}>
-					<DialogContent>
-						<Stack spacing={3}>
-							{errors.root && (
-								<Alert severity="error">{errors.root.message}</Alert>
-							)}
+		<Dialog open={isOpen} onClose={handleClose} maxWidth="xs" fullWidth>
+			<DialogTitle>{isEdit ? "Edit Soldier" : "Add a New Soldier"}</DialogTitle>
+			<form onSubmit={handleSubmit(onSubmit)}>
+				<DialogContent>
+					<Stack spacing={3}>
+						{errors.root && (
+							<Alert severity="error">{errors.root.message}</Alert>
+						)}
 
+						<TextField
+							label="Name"
+							fullWidth
+							{...register("name", {
+								required: "Name is required",
+								minLength: {
+									value: 3,
+									message: "Must be at least 3 characters",
+								},
+								maxLength: {
+									value: 50,
+									message: "Must be shorter than 50 characters",
+								},
+							})}
+							error={!!errors.name}
+							helperText={errors.name?.message}
+						></TextField>
+
+						<TextField
+							{...register("rankName", {
+								required: "Rank is required",
+							})}
+							select
+							value={watch("rankName") ?? ""}
+							label="Rank"
+							error={!!errors.rankName}
+							helperText={errors.rankName?.message}
+						>
+							<MenuItem value="" disabled>
+								Select a rank
+							</MenuItem>
+							{RANK_NAMES.map((rank) => {
+								return (
+									<MenuItem key={rank} value={rank}>
+										{rank}
+									</MenuItem>
+								);
+							})}
+						</TextField>
+
+						{!isEdit && (
 							<TextField
-								label="Name"
+								label="Id"
 								fullWidth
-								{...register("name", {
-									required: "Name is required",
-									minLength: {
-										value: 3,
-										message: "Must be at least 3 characters",
-									},
-									maxLength: {
-										value: 50,
-										message: "Must be shorter than 50 characters",
-									},
-								})}
-								error={!!errors.name}
-								helperText={errors.name?.message}
-							></TextField>
-
-							<TextField
-								{...register("rankName", {
-									required: "Rank is required",
-								})}
-								select
-								value={watch("rankName") ?? ""}
-								label="Rank"
-								error={!!errors.rankName}
-								helperText={errors.rankName?.message}
-							>
-								<MenuItem value="" disabled>
-									Select a rank
-								</MenuItem>
-								{RANK_NAMES.map((rank) => {
-									return (
-										<MenuItem key={rank} value={rank}>
-											{rank}
-										</MenuItem>
-									);
-								})}
-							</TextField>
-
-							{!isEdit && (
-								<TextField
-									label="Id"
-									fullWidth
-									{...register("_id", {
-										required: "Id is required",
-										validate: (value) => {
-											if (!/^\d+$/.test(value)) {
-												return "The ID must contain only numbers.";
-											}
-
-											if (value.length !== 7) {
-												return "The ID must be exactly 7 digits long.";
-											}
-
-											return true;
-										},
-									})}
-									error={!!errors._id}
-									helperText={errors._id?.message}
-								></TextField>
-							)}
-
-							<TextField
-								label="Limitations"
-								fullWidth
-								{...register("limitations", {
-									setValueAs: (value) => {
-										if (!value || value.trim() === "") {
-											return isEdit ? [] : undefined;
+								{...register("_id", {
+									required: "Id is required",
+									validate: (value) => {
+										if (!/^\d+$/.test(value)) {
+											return "The ID must contain only numbers.";
 										}
 
-										const parsedLimitation = value
-											.split(",")
-											.map((item) => item.trim())
-											.filter((item) => item !== "");
+										if (value.length !== 7) {
+											return "The ID must be exactly 7 digits long.";
+										}
 
-										return parsedLimitation.length > 0
-											? parsedLimitation
-											: isEdit
-												? []
-												: undefined;
+										return true;
 									},
 								})}
+								error={!!errors._id}
+								helperText={errors._id?.message}
 							></TextField>
-						</Stack>
-					</DialogContent>
-					<DialogActions>
-						<Button
-							type="submit"
-							variant="contained"
-							color="primary"
-							disabled={addMutation.isPending}
-						>
-							{addMutation.isPending ? "Savings..." : "Submit"}
-						</Button>
-						<Button onClick={handleClose} color="inherit">
-							Cancel
-						</Button>
-					</DialogActions>
-				</form>
-			</Dialog>
-			<FeedbackSnackbar showToast={showToast} handleShowToast={setShowToast} />
-		</>
+						)}
+
+						<TextField
+							label="Limitations"
+							fullWidth
+							{...register("limitations", {
+								setValueAs: (value) => {
+									if (!value || value.trim() === "") {
+										return isEdit ? [] : undefined;
+									}
+
+									const parsedLimitation = value
+										.split(",")
+										.map((item) => item.trim())
+										.filter((item) => item !== "");
+
+									return parsedLimitation.length > 0
+										? parsedLimitation
+										: isEdit
+											? []
+											: undefined;
+								},
+							})}
+						></TextField>
+					</Stack>
+				</DialogContent>
+				<DialogActions>
+					<Button
+						type="submit"
+						variant="contained"
+						color="primary"
+						disabled={addMutation.isPending}
+					>
+						{addMutation.isPending ? "Saving..." : "Submit"}
+					</Button>
+					<Button onClick={handleClose} color="inherit">
+						Cancel
+					</Button>
+				</DialogActions>
+			</form>
+		</Dialog>
 	);
 };
 
