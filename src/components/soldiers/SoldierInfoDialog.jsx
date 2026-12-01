@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 	Typography,
 } from "@mui/material";
-import useDeleteResource from "../hooks/useDeleteResource";
+import useDeleteResource from "../../hooks/useDeleteResource";
 
 const SoldierInfoDialog = ({
 	selectedSoldier,

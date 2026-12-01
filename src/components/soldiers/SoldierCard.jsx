@@ -7,7 +7,7 @@ import {
 	Typography,
 } from "@mui/material";
 import { useState } from "react";
-import EmptyCard from "./EmptyCard";
+import EmptyCard from "../EmptyCard";
 import SoldierFormDialog from "./SoldierFormDialog";
 import SoldierInfoDialog from "./SoldierInfoDialog";
 

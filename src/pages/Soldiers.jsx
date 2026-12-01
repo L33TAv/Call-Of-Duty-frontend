@@ -7,11 +7,11 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import AddSoldierButton from "../components/AddSoldierButton";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
-import SoldierCard from "../components/SoldierCard";
+import AddSoldierButton from "../components/soldiers/AddSoldierButton";
+import SoldierCard from "../components/soldiers/SoldierCard";
 import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 

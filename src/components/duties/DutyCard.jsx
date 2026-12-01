@@ -1,8 +1,8 @@
 import { Box, CardContent, Chip, Stack, Typography } from "@mui/material";
 import { useState } from "react";
+import EmptyCard from "../EmptyCard";
 import DutyFormDialog from "./DutyFormDialog";
 import DutyInfoDialog from "./DutyInfoDialog";
-import EmptyCard from "./EmptyCard";
 
 const DutyCard = ({ duty, setShowToast }) => {
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);

@@ -7,8 +7,8 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import AddDutiesButton from "../components/AddDutiesButton";
-import DutyCard from "../components/DutyCard";
+import AddDutiesButton from "../components/duties/AddDutiesButton";
+import DutyCard from "../components/duties/DutyCard";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";

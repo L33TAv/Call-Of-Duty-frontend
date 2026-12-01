@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import useSaveResource from "../hooks/useSaveResource";
+import useSaveResource from "../../hooks/useSaveResource";
 
 const RANK_NAMES = [
 	"private",
