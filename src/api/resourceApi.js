@@ -4,6 +4,14 @@ const axiosInstance = axios.create({
 	timeout: 10000,
 });
 
+axiosInstance.interceptors.response.use(
+	(response) => response,
+	(error) => {
+		const message = error.response?.data?.message || error.message;
+		return Promise.reject(new Error(message));
+	},
+);
+
 const getEndpoint = (resource) => {
 	if (resource === "duties") return "/duties";
 	if (resource === "soldiers") return "/soldiers";

@@ -133,7 +133,7 @@ const DutyFormDialog = ({
 
 	return (
 		<Dialog open={isOpen} onClose={handleClose} maxWidth="xs" fullWidth>
-			<DialogTitle>Add a New Duty</DialogTitle>
+			<DialogTitle>{isEdit ? "Edit Duty" : "Add a New Duty"}</DialogTitle>
 			<form onSubmit={handleSubmit(onSubmit)}>
 				<DialogContent>
 					<Stack spacing={3}>
@@ -354,7 +354,7 @@ const DutyFormDialog = ({
 							type="number"
 							slotProps={{
 								htmlInput: {
-									min: 1,
+									min: 0,
 									max: 6,
 									step: 1,
 								},
@@ -364,7 +364,7 @@ const DutyFormDialog = ({
 									value === "" || value === null ? undefined : Number(value),
 								validate: (value) => {
 									if (value < 0 || value > 6) {
-										return "value must be between 1 to 6.";
+										return "value must be between 0 to 6.";
 									}
 
 									return true;
@@ -380,7 +380,7 @@ const DutyFormDialog = ({
 							type="number"
 							slotProps={{
 								htmlInput: {
-									min: 1,
+									min: 0,
 									max: 6,
 									step: 1,
 								},
@@ -390,7 +390,7 @@ const DutyFormDialog = ({
 									value === "" || value === null ? undefined : Number(value),
 								validate: (value, formValues) => {
 									if (value < 0 || value > 6) {
-										return "value must be between 1 to 6.";
+										return "value must be between 0 to 6.";
 									}
 
 									if (value < formValues.minRank) {
