@@ -72,18 +72,14 @@ const SoldierInfoDialog = ({
 			<DialogActions>
 				<Button
 					color="info"
-					onClick={() => {
-						setIsEditDialogOpen(true);
-					}}
+					onClick={() => setIsEditDialogOpen(true)}
 					disabled={isEditDialogOpen}
 				>
 					Edit
 				</Button>
 				<Button
 					color="error"
-					onClick={() => {
-						onDelete(selectedSoldier._id);
-					}}
+					onClick={() => onDelete(selectedSoldier._id)}
 					disabled={deleteMutation.isPending}
 				>
 					{deleteMutation.isPending ? "Deleting..." : "Delete"}

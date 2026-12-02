@@ -9,10 +9,7 @@ export default function useInfiniteResource(resource) {
 		queryFn: ({ pageParam }) =>
 			fetchResource(resource, { pageParam, pageSize: PAGE_SIZE }),
 		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => {
-			if (lastPage.length < PAGE_SIZE) return undefined;
-
-			return allPages.length + 1;
-		},
+		getNextPageParam: (lastPage, allPages) =>
+			lastPage.length < PAGE_SIZE ? undefined : allPages.length + 1,
 	});
 }

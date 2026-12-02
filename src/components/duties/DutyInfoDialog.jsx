@@ -113,18 +113,14 @@ const DutyInfoDialog = ({
 			<DialogActions>
 				<Button
 					color="info"
-					onClick={() => {
-						setIsEditDialogOpen(true);
-					}}
+					onClick={() => setIsEditDialogOpen(true)}
 					disabled={isEditDialogOpen || selectedDuty?.status === "scheduled"}
 				>
 					Edit
 				</Button>
 				<Button
 					color="error"
-					onClick={() => {
-						onDelete(selectedDuty._id);
-					}}
+					onClick={() => onDelete(selectedDuty._id)}
 					disabled={
 						deleteMutation.isPending || selectedDuty?.status === "scheduled"
 					}
