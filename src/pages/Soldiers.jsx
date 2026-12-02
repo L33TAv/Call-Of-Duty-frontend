@@ -5,29 +5,19 @@ import {
 	Container,
 	Typography,
 } from "@mui/material";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { fetchResource } from "../api/resourceApi";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
-import SoldierCard from "../components/SoldierCard";
-import SoldierInfoDialog from "../components/SoldierInfoDialog";
+import SoldierCard from "../components/soldiers/SoldierCard";
 import AddSoldierButton from "../features/AddSoldierButton";
-import { SoldierFormDialog } from "../features/SoldierFormDialog";
 import useDebounce from "../hooks/useDebounce";
-import useDeleteResource from "../hooks/useDeleteResource";
+import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
-const PAGE_SIZE = 15;
-
 export default function SoldiersPage() {
-	const [selectedSoldier, setSelectedSoldier] = useState({
-		isDetailsOpen: false,
-	});
 	const [showToast, setShowToast] = useState({ isOpen: false });
-	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
 	const [searchParams] = useSearchParams();
 
@@ -44,47 +34,9 @@ export default function SoldiersPage() {
 		isFetching,
 		isError,
 		error,
-	} = useInfiniteQuery({
-		queryKey: ["soldiers", debouncedQuery.trim()],
-		queryFn: ({ pageParam }) =>
-			fetchResource("soldiers", {
-				pageParam,
-				pageSize: PAGE_SIZE,
-				name: debouncedQuery,
-			}),
-		initialPageParam: 1,
-		getNextPageParam: (lastPage, allPages) => {
-			if (lastPage.length < PAGE_SIZE) return undefined;
-
-			return allPages.length + 1;
-		},
-	});
+	} = useInfiniteResource("soldiers", debouncedQuery);
 
 	const soldiersData = data?.pages.flat() || [];
-
-	const deleteMutation = useDeleteResource("soldiers", {
-		onSuccess: () => {
-			setSelectedSoldier({ ...selectedSoldier, isDetailsOpen: false });
-
-			setShowToast({
-				isOpen: true,
-				message: "Soldier deleted successfully!",
-				severity: "success",
-				isDelete: true,
-			});
-		},
-		onError: (error) => {
-			setShowToast({
-				isOpen: true,
-				message: error.message || "Failed to delete soldier. Please try again.",
-				severity: "error",
-			});
-		},
-	});
-
-	const onDelete = (soldierId) => {
-		deleteMutation.mutate(soldierId);
-	};
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -93,87 +45,78 @@ export default function SoldiersPage() {
 	});
 
 	return (
-		<Container sx={{ py: 2 }}>
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "center",
-					alignItems: "center",
-					flexDirection: {
-						xs: "column",
-						sm: "row",
-					},
-					gap: 2,
-					mb: 3,
-				}}
-			>
-				<SearchBar label="Search for a soldier" />
-				<AddSoldierButton />
-			</Box>
-			{isLoading ? (
-				<LoadingSpinner />
-			) : isError ? (
-				<Alert severity="error">Failed to load soldiers: {error.message}</Alert>
-			) : (
-				<>
-					<Box
-						sx={{
-							gap: 2,
-							display: "grid",
-							gridTemplateColumns: {
-								xs: "repeat(1, 1fr)",
-								sm: "repeat(2, 1fr)",
-								md: "repeat(3, 1fr)",
-								lg: "repeat(5, 1fr)",
-							},
-						}}
-					>
-						{soldiersData.map((soldier) => (
-							<SoldierCard
-								key={soldier._id}
-								soldier={soldier}
-								onSelect={setSelectedSoldier}
-							/>
-						))}
-					</Box>
-					{soldiersData.length === 0 &&
-						!isLoading &&
-						!isFetching &&
-						soldierQuery === debouncedQuery && (
-							<Box sx={{ textAlign: "center", py: 6 }}>
-								<Typography color="text.secondary">
-									{debouncedQuery
-										? `No soldiers found matching ${debouncedQuery.trim()}`
-										: "No soldiers found."}
-								</Typography>
+		<>
+			<Container sx={{ py: 2 }}>
+				<Box
+					sx={{
+						display: "flex",
+						justifyContent: "center",
+						alignItems: "center",
+						flexDirection: {
+							xs: "column",
+							sm: "row",
+						},
+						gap: 2,
+						mb: 3,
+					}}
+				>
+					<SearchBar label="Search for a soldier" />
+					<AddSoldierButton setShowToast={setShowToast} />
+				</Box>
+				{isLoading ? (
+					<LoadingSpinner />
+				) : isError ? (
+					<Alert severity="error">
+						Failed to load soldiers: {error.message}
+					</Alert>
+				) : (
+					<>
+						<Box
+							sx={{
+								gap: 2,
+								display: "grid",
+								gridTemplateColumns: {
+									xs: "repeat(1, 1fr)",
+									sm: "repeat(2, 1fr)",
+									md: "repeat(3, 1fr)",
+									lg: "repeat(5, 1fr)",
+								},
+							}}
+						>
+							{soldiersData.map((soldier) => (
+								<SoldierCard
+									key={soldier._id}
+									soldier={soldier}
+									setShowToast={setShowToast}
+								/>
+							))}
+						</Box>
+						{soldiersData.length === 0 &&
+							!isLoading &&
+							!isFetching &&
+							soldierQuery === debouncedQuery && (
+								<Box sx={{ textAlign: "center", py: 6 }}>
+									<Typography color="text.secondary">
+										{debouncedQuery
+											? `No soldiers found matching ${debouncedQuery.trim()}`
+											: "No soldiers found."}
+									</Typography>
+								</Box>
+							)}
+						<div
+							ref={loadMoreRef}
+							style={{ height: "20px", visibility: "hidden" }}
+						/>
+						{isFetchingNextPage && (
+							<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+								<CircularProgress size={28} color="primary" />
 							</Box>
 						)}
-					<div
-						ref={loadMoreRef}
-						style={{ height: "20px", visibility: "hidden" }}
-					/>
-					{isFetchingNextPage && (
-						<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
-							<CircularProgress size={28} color="primary" />
-						</Box>
-					)}
-					<SoldierInfoDialog
-						selectedSoldier={selectedSoldier}
-						setSelectedSoldier={setSelectedSoldier}
-						onDelete={onDelete}
-						deleteMutation={deleteMutation}
-						isEditDialogOpen={isEditDialogOpen}
-						setIsEditDialogOpen={setIsEditDialogOpen}
-					/>
-					<SoldierFormDialog
-						isOpen={isEditDialogOpen}
-						setIsOpen={setIsEditDialogOpen}
-						soldier={selectedSoldier}
-						setSoldier={setSelectedSoldier}
-					/>
-				</>
-			)}
+					</>
+				)}
+			</Container>
+
 			<FeedbackSnackbar showToast={showToast} handleShowToast={setShowToast} />
-		</Container>
+		</>
 	);
 }

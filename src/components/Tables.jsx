@@ -20,13 +20,13 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 import { fetchResource } from "../api/resourceApi";
-import { DutyFormDialog } from "../features/DutyFormDialog";
-import { SoldierFormDialog } from "../features/SoldierFormDialog";
 import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
 import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
+import DutyFormDialog from "./duties/DutyFormDialog";
 import FeedbackSnackbar from "./FeedbackSnackbar";
 import LoadingSpinner from "./LoadingSpinner";
+import SoldierFormDialog from "./soldiers/SoldierFormDialog";
 
 const PAGE_SIZE = 15;
 
@@ -300,15 +300,15 @@ export function ResourceTable({ type }) {
 				<SoldierFormDialog
 					isOpen={isEditDialogOpen}
 					soldier={editingTask}
-					setSoldier={setEditingTask}
 					setIsOpen={setIsEditDialogOpen}
+					setShowToast={setShowToast}
 				/>
 			) : (
 				<DutyFormDialog
 					isOpen={isEditDialogOpen}
 					duty={editingTask}
-					setDuty={setEditingTask}
 					setIsOpen={setIsEditDialogOpen}
+					setShowToast={setShowToast}
 				/>
 			)}
 
