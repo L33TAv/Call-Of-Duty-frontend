@@ -1,9 +1,23 @@
 import SearchIcon from "@mui/icons-material/Search";
 import { InputAdornment, TextField } from "@mui/material";
+import { useCallback } from "react";
 import { useSearchParams } from "react-router";
 
 const SearchBar = ({ label }) => {
-	const [Param, setParam] = useSearchParams();
+	const [searchParam, setSearchParam] = useSearchParams();
+
+	handleChange = useCallback(
+		(e) => {
+			const next = new URLSearchParams(searchParam);
+			const text = e.target.value;
+
+			if (text) next.set("q", text);
+			else next.delete("q");
+
+			setSearchParam(next, { replace: true });
+		},
+		[searchParam, setSearchParam],
+	);
 
 	return (
 		<TextField
@@ -21,14 +35,8 @@ const SearchBar = ({ label }) => {
 				},
 			}}
 			sx={{ width: { xs: 180, sm: 220, md: 250 } }}
-			value={Param.get("q") || ""}
-			onChange={(e) => {
-				const next = new URLSearchParams(Param);
-				const text = e.target.value;
-				if (text) next.set("q", text);
-				else next.delete("q");
-				setParam(next, { replace: true });
-			}}
+			value={searchParam.get("q") || ""}
+			onChange={(e) => handleChange(e)}
 		/>
 	);
 };
