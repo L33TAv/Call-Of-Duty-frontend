@@ -21,7 +21,7 @@ import { fromLonLat } from "ol/proj.js";
 import OSM from "ol/source/OSM.js";
 import VectorSource from "ol/source/Vector.js";
 import { useEffect, useRef, useState } from "react";
-import { fetchAllDuties } from "../api/resourceApi";
+import { fetchAllDuties } from "../../api/resourceApi";
 
 const DutiesMap = () => {
 	const mapElementRef = useRef(null);
