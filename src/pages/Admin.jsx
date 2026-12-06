@@ -1,10 +1,20 @@
 import { Box, Stack, Tab, Tabs } from "@mui/material";
-import { useState } from "react";
-import DutiesMap from "../components/DutiesMap";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import DutiesMap from "../components/duties/DutiesMap";
 import ResourceTable from "../components/Tables";
 
 export default function AdminPage() {
-	const [tab, setTab] = useState(0);
+	const location = useLocation();
+	const [tab, setTab] = useState(location.state?.tab ?? 0);
+
+	const mapSectionRef = useRef(null);
+
+	useEffect(() => {
+		if (location.state?.scrollToMap && tab === 1) {
+			mapSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [location.state, tab]);
 
 	return (
 		<Box>
@@ -29,7 +39,11 @@ export default function AdminPage() {
 			>
 				<ResourceTable key={tab} type={tab === 0 ? "soldier" : "duty"} />
 
-				{tab === 1 && <DutiesMap />}
+				{tab === 1 && (
+					<Box ref={mapSectionRef}>
+						<DutiesMap />
+					</Box>
+				)}
 			</Stack>
 		</Box>
 	);
