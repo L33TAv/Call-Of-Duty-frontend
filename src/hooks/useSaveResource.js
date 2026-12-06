@@ -17,8 +17,6 @@ export default function useSaveResource(
 			queryClient.invalidateQueries({ queryKey: [resource] });
 			onSuccess?.();
 		},
-		onError: (error) => {
-			onError?.(error);
-		},
+		onError,
 	});
 }

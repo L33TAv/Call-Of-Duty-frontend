@@ -4,19 +4,19 @@ import { useCallback } from "react";
 import { useSearchParams } from "react-router";
 
 const SearchBar = ({ label }) => {
-	const [searchParam, setSearchParam] = useSearchParams();
+	const [searchParams, setSearchParams] = useSearchParams();
 
-	handleChange = useCallback(
+	const handleChange = useCallback(
 		(e) => {
-			const next = new URLSearchParams(searchParam);
+			const next = new URLSearchParams(searchParams);
 			const text = e.target.value;
 
 			if (text) next.set("q", text);
 			else next.delete("q");
 
-			setSearchParam(next, { replace: true });
+			setSearchParams(next, { replace: true });
 		},
-		[searchParam, setSearchParam],
+		[searchParams, setSearchParams],
 	);
 
 	return (
@@ -35,7 +35,7 @@ const SearchBar = ({ label }) => {
 				},
 			}}
 			sx={{ width: { xs: 180, sm: 220, md: 250 } }}
-			value={searchParam.get("q") || ""}
+			value={searchParams.get("q") || ""}
 			onChange={(e) => handleChange(e)}
 		/>
 	);
