@@ -1,4 +1,5 @@
 import {
+	Box,
 	Button,
 	Dialog,
 	DialogActions,
@@ -7,6 +8,7 @@ import {
 	Typography,
 } from "@mui/material";
 import useResourceMutations from "../../hooks/useResourceMutation";
+import GoToMapButton from "./GoToMapButton";
 
 const DutyInfoDialog = ({
 	selectedDuty,
@@ -114,24 +116,27 @@ const DutyInfoDialog = ({
 					<strong>status:</strong> {selectedDuty?.status ?? " Not assigned"}
 				</Typography>
 			</DialogContent>
-			<DialogActions>
-				<Button
-					color="info"
-					onClick={() => setIsEditDialogOpen(true)}
-					disabled={isEditDialogOpen || selectedDuty?.status === "scheduled"}
-				>
-					Edit
-				</Button>
-				<Button
-					color="error"
-					onClick={() => onDelete(selectedDuty._id)}
-					disabled={
-						deleteMutation.isPending || selectedDuty?.status === "scheduled"
-					}
-				>
-					{deleteMutation.isPending ? "Deleting..." : "Delete"}
-				</Button>
-				<Button onClick={() => setIsDetailsOpen(false)}>Close</Button>
+			<DialogActions sx={{ justifyContent: "space-between", px: 2 }}>
+				<GoToMapButton selectedDuty={selectedDuty} />
+				<Box sx={{ display: "flex", gap: 1 }}>
+					<Button
+						color="info"
+						onClick={() => setIsEditDialogOpen(true)}
+						disabled={isEditDialogOpen || selectedDuty?.status === "scheduled"}
+					>
+						Edit
+					</Button>
+					<Button
+						color="error"
+						onClick={() => onDelete(selectedDuty._id)}
+						disabled={
+							deleteMutation.isPending || selectedDuty?.status === "scheduled"
+						}
+					>
+						{deleteMutation.isPending ? "Deleting..." : "Delete"}
+					</Button>
+					<Button onClick={() => setIsDetailsOpen(false)}>Close</Button>
+				</Box>
 			</DialogActions>
 		</Dialog>
 	);
