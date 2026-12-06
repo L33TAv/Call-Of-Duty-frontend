@@ -11,17 +11,8 @@ import {
 } from "@mui/material";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import { RANK_NAMES } from "../../constants";
 import useSaveResource from "../../hooks/useSaveResource";
-
-const RANK_NAMES = [
-	"private",
-	"corporal",
-	"sergeant",
-	"lieutenant",
-	"captain",
-	"major",
-	"colonel",
-];
 
 const EMPTY_SOLDIER_VALUES = {
 	_id: "",
