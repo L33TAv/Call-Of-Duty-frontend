@@ -10,7 +10,13 @@ const DutyCard = ({ duty, setShowToast }) => {
 
 	return (
 		<>
-			<EmptyCard onSelect={setIsDetailsOpen} cardInfo={duty} isDuty={true}>
+			<EmptyCard
+				onSelect={setIsDetailsOpen}
+				cardInfo={duty}
+				hoverBorderColor={
+					duty.status === "scheduled" ? "primary.main" : "error.main"
+				}
+			>
 				<CardContent
 					sx={{
 						display: "flex",

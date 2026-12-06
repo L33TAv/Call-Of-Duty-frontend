@@ -16,27 +16,20 @@ import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 export default function DutiesPage() {
+	const [searchParams] = useSearchParams();
+
 	const {
-		data,
+		nameQuery,
+		filteredItems,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
 		isError,
 		error,
-	} = useInfiniteResource("duties");
+	} = useInfiniteResource("duties", searchParams);
 
 	const [showToast, setShowToast] = useState({ isOpen: false });
-
-	const [searchParams] = useSearchParams();
-
-	const nameQuery = searchParams.get("q") || "";
-
-	const allDuties = data?.pages.flat() || [];
-
-	const filteredDuties = allDuties.filter((duty) =>
-		duty.name.toLowerCase().includes(nameQuery.toLowerCase()),
-	);
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -84,11 +77,11 @@ export default function DutiesPage() {
 						},
 					}}
 				>
-					{filteredDuties.map((duty) => (
+					{filteredItems.map((duty) => (
 						<DutyCard key={duty._id} duty={duty} setShowToast={setShowToast} />
 					))}
 				</Box>
-				{filteredDuties.length === 0 && !isLoading && (
+				{filteredItems.length === 0 && !isLoading && (
 					<Box sx={{ textAlign: "center", py: 6 }}>
 						<Typography color="text.secondary">
 							{nameQuery

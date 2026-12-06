@@ -16,26 +16,20 @@ import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 export default function SoldiersPage() {
+	const [searchParams] = useSearchParams();
+
 	const {
-		data,
+		nameQuery,
+		filteredItems,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
 		isError,
 		error,
-	} = useInfiniteResource("soldiers");
+	} = useInfiniteResource("soldiers", searchParams);
 
 	const [showToast, setShowToast] = useState({ isOpen: false });
-
-	const [searchParams] = useSearchParams();
-
-	const nameQuery = searchParams.get("q") || "";
-
-	const allSoldiers = data?.pages.flat() || [];
-	const filteredSoldiers = allSoldiers.filter((soldier) =>
-		soldier.name.toLowerCase().includes(nameQuery.toLowerCase()),
-	);
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -83,7 +77,7 @@ export default function SoldiersPage() {
 						},
 					}}
 				>
-					{filteredSoldiers.map((soldier) => (
+					{filteredItems.map((soldier) => (
 						<SoldierCard
 							key={soldier._id}
 							soldier={soldier}
@@ -91,7 +85,7 @@ export default function SoldiersPage() {
 						/>
 					))}
 				</Box>
-				{filteredSoldiers.length === 0 && !isLoading && (
+				{filteredItems.length === 0 && !isLoading && (
 					<Box sx={{ textAlign: "center", py: 6 }}>
 						<Typography color="text.secondary">
 							{nameQuery
