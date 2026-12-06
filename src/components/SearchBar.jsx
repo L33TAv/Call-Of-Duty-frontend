@@ -36,7 +36,7 @@ const SearchBar = ({ label }) => {
 			}}
 			sx={{ width: { xs: 180, sm: 220, md: 250 } }}
 			value={searchParams.get("q") || ""}
-			onChange={(e) => handleChange(e)}
+			onChange={handleChange}
 		/>
 	);
 };

@@ -30,11 +30,11 @@ export default function SoldiersPage() {
 
 	const [searchParams] = useSearchParams();
 
-	const soldierQuery = searchParams.get("q") || "";
+	const nameQuery = searchParams.get("q") || "";
 
 	const allSoldiers = data?.pages.flat() || [];
 	const filteredSoldiers = allSoldiers.filter((soldier) =>
-		soldier.name.toLowerCase().includes(soldierQuery.toLowerCase()),
+		soldier.name.toLowerCase().includes(nameQuery.toLowerCase()),
 	);
 
 	const loadMoreRef = useInfiniteScroll({
@@ -94,8 +94,8 @@ export default function SoldiersPage() {
 				{filteredSoldiers.length === 0 && !isLoading && (
 					<Box sx={{ textAlign: "center", py: 6 }}>
 						<Typography color="text.secondary">
-							{soldierQuery
-								? `No soldiers found matching ${soldierQuery}`
+							{nameQuery
+								? `No soldiers found matching ${nameQuery}`
 								: "No soldiers found."}
 						</Typography>
 					</Box>

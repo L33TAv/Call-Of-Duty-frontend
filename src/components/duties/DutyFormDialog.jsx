@@ -28,6 +28,9 @@ const EMPTY_DUTY_VALUES = {
 	maxRank: "",
 };
 
+const setValIntoNumber = (value) =>
+	value === "" || value === null ? undefined : Number(value);
+
 const toDateTimeLocal = (isoString) => {
 	if (!isoString) return "";
 	const date = new Date(isoString);
@@ -229,8 +232,7 @@ const DutyFormDialog = ({
 							}}
 							{...register("value", {
 								required: "value is required",
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
+								setValueAs: (value) => setValIntoNumber(value),
 								validate: (value) => {
 									if (value < 1) {
 										return "value must be positive.";
@@ -278,8 +280,7 @@ const DutyFormDialog = ({
 							}}
 							{...register("soldiersRequired", {
 								required: "soldiers required is a required property",
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
+								setValueAs: (value) => setValIntoNumber(value),
 								validate: (value) => {
 									if (value < 1) {
 										return "soldiers required must be positive.";
@@ -360,8 +361,7 @@ const DutyFormDialog = ({
 								},
 							}}
 							{...register("minRank", {
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
+								setValueAs: (value) => setValIntoNumber(value),
 								validate: (value) => {
 									if (value < 0 || value > 6) {
 										return "value must be between 0 to 6.";
@@ -386,8 +386,7 @@ const DutyFormDialog = ({
 								},
 							}}
 							{...register("maxRank", {
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
+								setValueAs: (value) => setValIntoNumber(value),
 								validate: (value, formValues) => {
 									if (value < 0 || value > 6) {
 										return "value must be between 0 to 6.";

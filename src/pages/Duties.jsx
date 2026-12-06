@@ -30,12 +30,12 @@ export default function DutiesPage() {
 
 	const [searchParams] = useSearchParams();
 
-	const dutyQuery = searchParams.get("q") || "";
+	const nameQuery = searchParams.get("q") || "";
 
 	const allDuties = data?.pages.flat() || [];
 
 	const filteredDuties = allDuties.filter((duty) =>
-		duty.name.toLowerCase().includes(dutyQuery.toLowerCase()),
+		duty.name.toLowerCase().includes(nameQuery.toLowerCase()),
 	);
 
 	const loadMoreRef = useInfiniteScroll({
@@ -91,8 +91,8 @@ export default function DutiesPage() {
 				{filteredDuties.length === 0 && !isLoading && (
 					<Box sx={{ textAlign: "center", py: 6 }}>
 						<Typography color="text.secondary">
-							{dutyQuery
-								? `No duties found matching ${dutyQuery}`
+							{nameQuery
+								? `No duties found matching ${nameQuery}`
 								: "No duties found."}
 						</Typography>
 					</Box>
