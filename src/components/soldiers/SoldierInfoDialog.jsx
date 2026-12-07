@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 	Typography,
 } from "@mui/material";
-import useDeleteResource from "../../hooks/useDeleteResource";
+import useResourceMutations from "../../hooks/useResourceMutation";
 
 const SoldierInfoDialog = ({
 	selectedSoldier,
@@ -16,27 +16,28 @@ const SoldierInfoDialog = ({
 	isDetailsOpen,
 	setShowToast,
 }) => {
-	const deleteMutation = useDeleteResource("soldiers", {
-		onSuccess: () => {
-			setIsDetailsOpen(false);
-			setShowToast({
-				isOpen: true,
-				message: "Soldier deleted successfully!",
-				severity: "success",
-				isDelete: true,
-			});
-		},
-		onError: (error) => {
-			setShowToast({
-				isOpen: true,
-				message: error.message || "Failed to delete soldier. Please try again.",
-				severity: "error",
-			});
-		},
-	});
+	const { deleteMutation } = useResourceMutations("soldiers");
 
 	const onDelete = (soldierId) => {
-		deleteMutation.mutate(soldierId);
+		deleteMutation.mutate(soldierId, {
+			onSuccess: () => {
+				setIsDetailsOpen(false);
+				setShowToast({
+					isOpen: true,
+					message: "Soldier deleted successfully!",
+					severity: "success",
+					isDelete: true,
+				});
+			},
+			onError: (error) => {
+				setShowToast({
+					isOpen: true,
+					message:
+						error.message || "Failed to delete soldier. Please try again.",
+					severity: "error",
+				});
+			},
+		});
 	};
 
 	return (

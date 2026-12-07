@@ -12,7 +12,7 @@ import {
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { RANK_NAMES } from "../../constants";
-import useSaveResource from "../../hooks/useSaveResource";
+import useResourceMutations from "../../hooks/useResourceMutation";
 import { soldierValidation } from "./soldierValidation";
 
 const EMPTY_SOLDIER_VALUES = {
@@ -43,48 +43,52 @@ const SoldierFormDialog = ({
 		defaultValues: EMPTY_SOLDIER_VALUES,
 	});
 
-	const addMutation = useSaveResource("soldiers", {
-		onSuccess: () => {
-			if (isEdit && setIsDetailsOpen) {
-				setIsDetailsOpen(false);
-			}
-
-			setIsOpen(false);
-
-			reset();
-
-			setShowToast({
-				isOpen: true,
-				message: isEdit
-					? "Soldier updated successfully!"
-					: "Soldier added successfully!",
-				severity: "success",
-			});
-		},
-		onError: (error) => {
-			if (error.message === "Resource already exists") {
-				setError("_id", {
-					type: "server",
-					message: "This ID is already registered in the system.",
-				});
-			} else if (error.message === "Validation error has occurred") {
-				setError("root", {
-					type: "server",
-					message: "There was a validation error. Please try again later.",
-				});
-			} else {
-				setError("root", {
-					type: "server",
-					message: "Something went wrong. Please try again later.",
-				});
-			}
-		},
-		isEdit,
-		id: soldier?._id,
-	});
+	const { postMutation, patchMutation } = useResourceMutations("soldiers");
 
 	const onSubmit = (data) => {
-		addMutation.mutate(data);
+		const mutationOptions = {
+			onSuccess: () => {
+				if (isEdit && setIsDetailsOpen) {
+					setIsDetailsOpen(false);
+				}
+
+				setIsOpen(false);
+
+				reset();
+
+				setShowToast({
+					isOpen: true,
+					message: isEdit
+						? "Soldier updated successfully!"
+						: "Soldier added successfully!",
+					severity: "success",
+				});
+			},
+			onError: (error) => {
+				if (error.message === "Resource already exists") {
+					setError("_id", {
+						type: "server",
+						message: "This ID is already registered in the system.",
+					});
+				} else if (error.message === "Validation error has occurred") {
+					setError("root", {
+						type: "server",
+						message: "There was a validation error. Please try again later.",
+					});
+				} else {
+					setError("root", {
+						type: "server",
+						message: "Something went wrong. Please try again later.",
+					});
+				}
+			},
+		};
+
+		if (isEdit) {
+			patchMutation.mutate({ data, id: soldier?._id }, mutationOptions);
+		} else {
+			postMutation.mutate(data, mutationOptions);
+		}
 	};
 
 	const handleClose = () => {
@@ -169,9 +173,9 @@ const SoldierFormDialog = ({
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={addMutation.isPending}
+						disabled={postMutation.isPending}
 					>
-						{addMutation.isPending ? "Saving..." : "Submit"}
+						{postMutation.isPending ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel

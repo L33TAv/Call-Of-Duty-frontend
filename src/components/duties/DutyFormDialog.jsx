@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import useSaveResource from "../../hooks/useSaveResource";
+import useResourceMutations from "../../hooks/useResourceMutation";
 import { dutyValidation } from "./dutyValidation";
 
 const EMPTY_DUTY_VALUES = {
@@ -56,36 +56,35 @@ const DutyFormDialog = ({
 		defaultValues: EMPTY_DUTY_VALUES,
 	});
 
-	const addMutation = useSaveResource("duties", {
-		onSuccess: () => {
-			if (isEdit && setIsDetailsOpen) {
-				setIsDetailsOpen(false);
-			}
-
-			setIsOpen(false);
-
-			reset();
-
-			setShowToast({
-				isOpen: true,
-				message: isEdit
-					? "Duty updated successfully!"
-					: "Duty added successfully!",
-				severity: "success",
-			});
-		},
-		onError: (error) => {
-			setError("root", {
-				type: "server",
-				message:
-					error.message || "Something went wrong. Please try again later.",
-			});
-		},
-		isEdit,
-		id: duty?._id,
-	});
+	const { postMutation, patchMutation } = useResourceMutations("duties");
 
 	const onSubmit = (data) => {
+		const mutationOptions = {
+			onSuccess: () => {
+				if (isEdit && setIsDetailsOpen) {
+					setIsDetailsOpen(false);
+				}
+
+				setIsOpen(false);
+
+				reset();
+
+				setShowToast({
+					isOpen: true,
+					message: isEdit
+						? "Duty updated successfully!"
+						: "Duty added successfully!",
+					severity: "success",
+				});
+			},
+			onError: (error) => {
+				setError("root", {
+					type: "server",
+					message:
+						error.message || "Something went wrong. Please try again later.",
+				});
+			},
+		};
 		const formattedData = {
 			...data,
 			startTime: data.startTime
@@ -100,7 +99,11 @@ const DutyFormDialog = ({
 			),
 		);
 
-		addMutation.mutate(payload);
+		if (isEdit) {
+			patchMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
+		} else {
+			postMutation.mutate(payload, mutationOptions);
+		}
 	};
 
 	const handleClose = () => {
@@ -275,9 +278,9 @@ const DutyFormDialog = ({
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={addMutation.isPending}
+						disabled={postMutation.isPending}
 					>
-						{addMutation.isPending ? "Saving..." : "Submit"}
+						{postMutation.isPending ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel
