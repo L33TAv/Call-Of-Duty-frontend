@@ -13,6 +13,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { RANK_NAMES } from "../../constants";
 import useSaveResource from "../../hooks/useSaveResource";
+import { soldierValidation } from "./soldierValidation";
 
 const EMPTY_SOLDIER_VALUES = {
 	_id: "",
@@ -118,25 +119,13 @@ const SoldierFormDialog = ({
 						<TextField
 							label="Name"
 							fullWidth
-							{...register("name", {
-								required: "Name is required",
-								minLength: {
-									value: 3,
-									message: "Must be at least 3 characters",
-								},
-								maxLength: {
-									value: 50,
-									message: "Must be shorter than 50 characters",
-								},
-							})}
+							{...register("name", soldierValidation.name)}
 							error={!!errors.name}
 							helperText={errors.name?.message}
 						></TextField>
 
 						<TextField
-							{...register("rankName", {
-								required: "Rank is required",
-							})}
+							{...register("rankName", soldierValidation.rankName)}
 							select
 							value={watch("rankName") ?? ""}
 							label="Rank"
@@ -159,20 +148,7 @@ const SoldierFormDialog = ({
 							<TextField
 								label="Id"
 								fullWidth
-								{...register("_id", {
-									required: "Id is required",
-									validate: (value) => {
-										if (!/^\d+$/.test(value)) {
-											return "The ID must contain only numbers.";
-										}
-
-										if (value.length !== 7) {
-											return "The ID must be exactly 7 digits long.";
-										}
-
-										return true;
-									},
-								})}
+								{...register("_id", soldierValidation.id)}
 								error={!!errors._id}
 								helperText={errors._id?.message}
 							></TextField>
@@ -181,24 +157,10 @@ const SoldierFormDialog = ({
 						<TextField
 							label="Limitations"
 							fullWidth
-							{...register("limitations", {
-								setValueAs: (value) => {
-									if (!value || value.trim() === "") {
-										return isEdit ? [] : undefined;
-									}
-
-									const parsedLimitation = value
-										.split(",")
-										.map((item) => item.trim())
-										.filter((item) => item !== "");
-
-									return parsedLimitation.length > 0
-										? parsedLimitation
-										: isEdit
-											? []
-											: undefined;
-								},
-							})}
+							{...register(
+								"limitations",
+								soldierValidation.limitations(isEdit),
+							)}
 						></TextField>
 					</Stack>
 				</DialogContent>
