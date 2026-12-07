@@ -18,20 +18,23 @@ const CARD_SX = {
 	},
 };
 
-const EmptyCard = ({ children, onSelect, cardInfo, isDuty }) => {
+const EmptyCard = ({
+	children,
+	onSelect,
+	hoverBorderColor = "primary.main",
+}) => {
 	return (
 		<Card
 			variant="outlined"
 			onClick={() => onSelect?.(true)}
 			sx={{
 				...CARD_SX,
-				...(isDuty && {
+				...{
 					"&:hover": {
 						transform: "translateY(-2px)",
-						borderColor:
-							cardInfo.status === "scheduled" ? "primary.main" : "red",
+						borderColor: hoverBorderColor,
 					},
-				}),
+				},
 			}}
 		>
 			{children}

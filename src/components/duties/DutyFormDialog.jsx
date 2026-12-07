@@ -10,7 +10,8 @@ import {
 } from "@mui/material";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import useSaveResource from "../../hooks/useSaveResource";
+import useResourceMutations from "../../hooks/useResourceMutation";
+import { dutyValidation } from "./dutyValidation";
 
 const EMPTY_DUTY_VALUES = {
 	name: "",
@@ -55,36 +56,35 @@ const DutyFormDialog = ({
 		defaultValues: EMPTY_DUTY_VALUES,
 	});
 
-	const addMutation = useSaveResource("duties", {
-		onSuccess: () => {
-			if (isEdit && setIsDetailsOpen) {
-				setIsDetailsOpen(false);
-			}
-
-			setIsOpen(false);
-
-			reset();
-
-			setShowToast({
-				isOpen: true,
-				message: isEdit
-					? "Duty updated successfully!"
-					: "Duty added successfully!",
-				severity: "success",
-			});
-		},
-		onError: (error) => {
-			setError("root", {
-				type: "server",
-				message:
-					error.message || "Something went wrong. Please try again later.",
-			});
-		},
-		isEdit,
-		id: duty?._id,
-	});
+	const { postMutation, patchMutation } = useResourceMutations("duties");
 
 	const onSubmit = (data) => {
+		const mutationOptions = {
+			onSuccess: () => {
+				if (isEdit && setIsDetailsOpen) {
+					setIsDetailsOpen(false);
+				}
+
+				setIsOpen(false);
+
+				reset();
+
+				setShowToast({
+					isOpen: true,
+					message: isEdit
+						? "Duty updated successfully!"
+						: "Duty added successfully!",
+					severity: "success",
+				});
+			},
+			onError: (error) => {
+				setError("root", {
+					type: "server",
+					message:
+						error.message || "Something went wrong. Please try again later.",
+				});
+			},
+		};
 		const formattedData = {
 			...data,
 			startTime: data.startTime
@@ -99,7 +99,11 @@ const DutyFormDialog = ({
 			),
 		);
 
-		addMutation.mutate(payload);
+		if (isEdit) {
+			patchMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
+		} else {
+			postMutation.mutate(payload, mutationOptions);
+		}
 	};
 
 	const handleClose = () => {
@@ -144,17 +148,7 @@ const DutyFormDialog = ({
 						<TextField
 							label="Name"
 							fullWidth
-							{...register("name", {
-								required: "Name is required",
-								minLength: {
-									value: 3,
-									message: "Must be at least 3 characters",
-								},
-								maxLength: {
-									value: 50,
-									message: "Must be shorter than 50 characters",
-								},
-							})}
+							{...register("name", dutyValidation.name)}
 							error={!!errors.name}
 							helperText={errors.name?.message}
 						></TextField>
@@ -164,13 +158,7 @@ const DutyFormDialog = ({
 							fullWidth
 							multiline
 							rows={4}
-							{...register("description", {
-								required: "Description is required",
-								maxLength: {
-									value: 100,
-									message: "Must be shorter than 100 characters",
-								},
-							})}
+							{...register("description", dutyValidation.description)}
 							error={!!errors.description}
 							helperText={errors.description?.message}
 						></TextField>
@@ -178,41 +166,10 @@ const DutyFormDialog = ({
 						<TextField
 							label="Coordinates"
 							fullWidth
-							{...register("location.coordinates", {
-								required: "Coordinates are required",
-								setValueAs: (value) => {
-									if (!value || value.trim() === "") {
-										return undefined;
-									}
-
-									const parsedCoordinates = value
-										.split(",")
-										.map((item) => item.trim())
-										.filter((item) => item !== "")
-										.map(Number);
-
-									return parsedCoordinates.length > 0
-										? parsedCoordinates
-										: undefined;
-								},
-								validate: (value) => {
-									if (!Array.isArray(value) || value.some(Number.isNaN)) {
-										return "Coordinates must be valid numbers.";
-									}
-
-									if (value.length !== 3 && value.length !== 2) {
-										return "The coordinates must contains 2-3 points.";
-									}
-
-									const [lon, lat] = value;
-
-									if (lon < -180 || lon > 180 || lat < -90 || lat > 90) {
-										return "Invalid coordinates: Longitude (-180 to 180), Latitude (-90 to 90).";
-									}
-
-									return true;
-								},
-							})}
+							{...register(
+								"location.coordinates",
+								dutyValidation.locationCoordinates,
+							)}
 							error={!!errors.location?.coordinates}
 							helperText={errors.location?.coordinates?.message}
 						></TextField>
@@ -227,18 +184,7 @@ const DutyFormDialog = ({
 									step: 1,
 								},
 							}}
-							{...register("value", {
-								required: "value is required",
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
-								validate: (value) => {
-									if (value < 1) {
-										return "value must be positive.";
-									}
-
-									return true;
-								},
-							})}
+							{...register("value", dutyValidation.value)}
 							error={!!errors.value}
 							helperText={errors.value?.message}
 						></TextField>
@@ -246,22 +192,7 @@ const DutyFormDialog = ({
 						<TextField
 							label="Constraints"
 							fullWidth
-							{...register("constraints", {
-								required: "Constraints are required.",
-								setValueAs: (value) => {
-									if (!value || value.trim() === "") {
-										return undefined;
-									}
-
-									const parsedConstraints = value
-										.split(",")
-										.map((item) => item.trim().toLowerCase())
-										.filter((item) => item !== "");
-
-									const uniqueItems = [...new Set(parsedConstraints)];
-									return uniqueItems.length > 0 ? uniqueItems : undefined;
-								},
-							})}
+							{...register("constraints", dutyValidation.constraints)}
 							error={!!errors.constraints}
 							helperText={errors.constraints?.message}
 						></TextField>
@@ -276,18 +207,7 @@ const DutyFormDialog = ({
 									step: 1,
 								},
 							}}
-							{...register("soldiersRequired", {
-								required: "soldiers required is a required property",
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
-								validate: (value) => {
-									if (value < 1) {
-										return "soldiers required must be positive.";
-									}
-
-									return true;
-								},
-							})}
+							{...register("soldiersRequired", dutyValidation.soldiersRequired)}
 							error={!!errors.soldiersRequired}
 							helperText={errors.soldiersRequired?.message}
 						></TextField>
@@ -301,18 +221,7 @@ const DutyFormDialog = ({
 									shrink: true,
 								},
 							}}
-							{...register("startTime", {
-								required: "Start time is a required property",
-								validate: (value) => {
-									const selectedTime = new Date(value);
-									const now = new Date();
-									if (selectedTime <= now) {
-										return "Start time must be in the future";
-									}
-
-									return true;
-								},
-							})}
+							{...register("startTime", dutyValidation.startTime)}
 							error={!!errors.startTime}
 							helperText={errors.startTime?.message}
 						></TextField>
@@ -326,24 +235,7 @@ const DutyFormDialog = ({
 									shrink: true,
 								},
 							}}
-							{...register("endTime", {
-								required: "End time is a required property",
-								validate: (value, formValues) => {
-									const selectedTime = new Date(value);
-									const now = new Date();
-									if (selectedTime <= now) {
-										return "End time must be in the future";
-									}
-
-									if (
-										formValues.startTime &&
-										selectedTime <= new Date(formValues.startTime)
-									) {
-										return "End time must be after start time";
-									}
-									return true;
-								},
-							})}
+							{...register("endTime", dutyValidation.endTime)}
 							error={!!errors.endTime}
 							helperText={errors.endTime?.message}
 						></TextField>
@@ -359,18 +251,7 @@ const DutyFormDialog = ({
 									step: 1,
 								},
 							}}
-							{...register("minRank", {
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
-								validate: (value) => {
-									if (value === undefined) return true;
-									if (value < 0 || value > 6) {
-										return "value must be between 0 to 6.";
-									}
-
-									return true;
-								},
-							})}
+							{...register("minRank", dutyValidation.minRank)}
 							error={!!errors.minRank}
 							helperText={errors.minRank?.message}
 						></TextField>
@@ -386,22 +267,7 @@ const DutyFormDialog = ({
 									step: 1,
 								},
 							}}
-							{...register("maxRank", {
-								setValueAs: (value) =>
-									value === "" || value === null ? undefined : Number(value),
-								validate: (value, formValues) => {
-									if (value === undefined) return true;
-									if (value < 0 || value > 6) {
-										return "value must be between 0 to 6.";
-									}
-
-									if (value < formValues.minRank) {
-										return "maximum rank must be bigger than minimum rank.";
-									}
-
-									return true;
-								},
-							})}
+							{...register("maxRank", dutyValidation.maxRank)}
 							error={!!errors.maxRank}
 							helperText={errors.maxRank?.message}
 						></TextField>
@@ -412,13 +278,9 @@ const DutyFormDialog = ({
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={addMutation.isPending}
+						disabled={postMutation.isPending}
 					>
-						{addMutation.isPending
-							? isEdit
-								? "Saving..."
-								: "Creating..."
-							: "Submit"}
+						{postMutation.isPending ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel

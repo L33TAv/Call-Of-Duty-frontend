@@ -12,31 +12,25 @@ import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
 import SoldierCard from "../components/soldiers/SoldierCard";
 import AddSoldierButton from "../features/AddSoldierButton";
-import useDebounce from "../hooks/useDebounce";
 import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 export default function SoldiersPage() {
-	const [showToast, setShowToast] = useState({ isOpen: false });
-
 	const [searchParams] = useSearchParams();
 
-	const soldierQuery = searchParams.get("q") || "";
-
-	const debouncedQuery = useDebounce(soldierQuery, 300);
-
 	const {
-		data,
+		nameQuery,
+		filteredItems,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
-		isFetching,
+		debouncedQuery,
 		isError,
 		error,
-	} = useInfiniteResource("soldiers", debouncedQuery);
+	} = useInfiniteResource("soldiers", searchParams);
 
-	const soldiersData = data?.pages.flat() || [];
+	const [showToast, setShowToast] = useState({ isOpen: false });
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -83,7 +77,7 @@ export default function SoldiersPage() {
 								},
 							}}
 						>
-							{soldiersData.map((soldier) => (
+							{filteredItems.map((soldier) => (
 								<SoldierCard
 									key={soldier._id}
 									soldier={soldier}
@@ -91,14 +85,13 @@ export default function SoldiersPage() {
 								/>
 							))}
 						</Box>
-						{soldiersData.length === 0 &&
+						{filteredItems.length === 0 &&
 							!isLoading &&
-							!isFetching &&
-							soldierQuery === debouncedQuery && (
+							nameQuery === debouncedQuery && (
 								<Box sx={{ textAlign: "center", py: 6 }}>
 									<Typography color="text.secondary">
-										{debouncedQuery
-											? `No soldiers found matching ${debouncedQuery.trim()}`
+										{nameQuery
+											? `No soldiers found matching ${nameQuery.trim()}`
 											: "No soldiers found."}
 									</Typography>
 								</Box>

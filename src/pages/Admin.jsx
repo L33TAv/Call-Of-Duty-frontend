@@ -1,6 +1,6 @@
 import { Box, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
-import ResourceTable from "../components/Tables";
+import { ResourceTable } from "../components/Tables";
 
 export default function AdminPage() {
 	const [tab, setTab] = useState(0);

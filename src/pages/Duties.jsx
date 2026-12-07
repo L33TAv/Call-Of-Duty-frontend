@@ -12,39 +12,34 @@ import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
 import AddDutiesButton from "../features/AddDutiesButton";
-import useDebounce from "../hooks/useDebounce";
 
 import useInfiniteResource from "../hooks/useInfiniteResource";
 
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
 export default function DutiesPage() {
-	const [showToast, setShowToast] = useState({ isOpen: false });
-
 	const [searchParams] = useSearchParams();
 
-	const dutyQuery = searchParams.get("q") || "";
-
-	const debouncedQuery = useDebounce(dutyQuery, 300);
-
 	const {
-		data,
+		nameQuery,
+		filteredItems,
+		debouncedQuery,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
-		isFetching,
 		isError,
 		error,
-	} = useInfiniteResource("duties", debouncedQuery);
+	} = useInfiniteResource("duties", searchParams);
 
-	const dutiesData = data?.pages.flat() || [];
+	const [showToast, setShowToast] = useState({ isOpen: false });
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
 		isFetchingNextPage,
 		fetchNextPage,
 	});
+
 	return (
 		<>
 			<Container sx={{ py: 2 }}>
@@ -64,7 +59,6 @@ export default function DutiesPage() {
 					<SearchBar label="Search for a duty" />
 					<AddDutiesButton setShowToast={setShowToast} />
 				</Box>
-
 				{isLoading ? (
 					<LoadingSpinner />
 				) : isError ? (
@@ -83,7 +77,7 @@ export default function DutiesPage() {
 								},
 							}}
 						>
-							{dutiesData.map((duty) => (
+							{filteredItems.map((duty) => (
 								<DutyCard
 									key={duty._id}
 									duty={duty}
@@ -91,10 +85,9 @@ export default function DutiesPage() {
 								/>
 							))}
 						</Box>
-
-						{dutiesData.length === 0 &&
-							!isFetching &&
-							dutyQuery === debouncedQuery && (
+						{filteredItems.length === 0 &&
+							!isLoading &&
+							nameQuery === debouncedQuery && (
 								<Box sx={{ textAlign: "center", py: 6 }}>
 									<Typography color="text.secondary">
 										{debouncedQuery
@@ -103,12 +96,10 @@ export default function DutiesPage() {
 									</Typography>
 								</Box>
 							)}
-
 						<div
 							ref={loadMoreRef}
 							style={{ height: "20px", visibility: "hidden" }}
 						/>
-
 						{isFetchingNextPage && (
 							<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
 								<CircularProgress size={28} color="primary" />

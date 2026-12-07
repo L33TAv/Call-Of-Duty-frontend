@@ -11,17 +11,9 @@ import {
 } from "@mui/material";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import useSaveResource from "../../hooks/useSaveResource";
-
-const RANK_NAMES = [
-	"private",
-	"corporal",
-	"sergeant",
-	"lieutenant",
-	"captain",
-	"major",
-	"colonel",
-];
+import { RANK_NAMES } from "../../constants";
+import useResourceMutations from "../../hooks/useResourceMutation";
+import { soldierValidation } from "./soldierValidation";
 
 const EMPTY_SOLDIER_VALUES = {
 	_id: "",
@@ -51,48 +43,52 @@ const SoldierFormDialog = ({
 		defaultValues: EMPTY_SOLDIER_VALUES,
 	});
 
-	const addMutation = useSaveResource("soldiers", {
-		onSuccess: () => {
-			if (isEdit && setIsDetailsOpen) {
-				setIsDetailsOpen(false);
-			}
-
-			setIsOpen(false);
-
-			reset();
-
-			setShowToast({
-				isOpen: true,
-				message: isEdit
-					? "Soldier updated successfully!"
-					: "Soldier added successfully!",
-				severity: "success",
-			});
-		},
-		onError: (error) => {
-			if (error.message === "Resource already exists") {
-				setError("_id", {
-					type: "server",
-					message: "This ID is already registered in the system.",
-				});
-			} else if (error.message === "Validation error has occurred") {
-				setError("root", {
-					type: "server",
-					message: "There was a validation error. Please try again later.",
-				});
-			} else {
-				setError("root", {
-					type: "server",
-					message: "Something went wrong. Please try again later.",
-				});
-			}
-		},
-		isEdit,
-		id: soldier?._id,
-	});
+	const { postMutation, patchMutation } = useResourceMutations("soldiers");
 
 	const onSubmit = (data) => {
-		addMutation.mutate(data);
+		const mutationOptions = {
+			onSuccess: () => {
+				if (isEdit && setIsDetailsOpen) {
+					setIsDetailsOpen(false);
+				}
+
+				setIsOpen(false);
+
+				reset();
+
+				setShowToast({
+					isOpen: true,
+					message: isEdit
+						? "Soldier updated successfully!"
+						: "Soldier added successfully!",
+					severity: "success",
+				});
+			},
+			onError: (error) => {
+				if (error.message === "Resource already exists") {
+					setError("_id", {
+						type: "server",
+						message: "This ID is already registered in the system.",
+					});
+				} else if (error.message === "Validation error has occurred") {
+					setError("root", {
+						type: "server",
+						message: "There was a validation error. Please try again later.",
+					});
+				} else {
+					setError("root", {
+						type: "server",
+						message: "Something went wrong. Please try again later.",
+					});
+				}
+			},
+		};
+
+		if (isEdit) {
+			patchMutation.mutate({ data, id: soldier?._id }, mutationOptions);
+		} else {
+			postMutation.mutate(data, mutationOptions);
+		}
 	};
 
 	const handleClose = () => {
@@ -127,25 +123,13 @@ const SoldierFormDialog = ({
 						<TextField
 							label="Name"
 							fullWidth
-							{...register("name", {
-								required: "Name is required",
-								minLength: {
-									value: 3,
-									message: "Must be at least 3 characters",
-								},
-								maxLength: {
-									value: 50,
-									message: "Must be shorter than 50 characters",
-								},
-							})}
+							{...register("name", soldierValidation.name)}
 							error={!!errors.name}
 							helperText={errors.name?.message}
 						></TextField>
 
 						<TextField
-							{...register("rankName", {
-								required: "Rank is required",
-							})}
+							{...register("rankName", soldierValidation.rankName)}
 							select
 							value={watch("rankName") ?? ""}
 							label="Rank"
@@ -168,20 +152,7 @@ const SoldierFormDialog = ({
 							<TextField
 								label="Id"
 								fullWidth
-								{...register("_id", {
-									required: "Id is required",
-									validate: (value) => {
-										if (!/^\d+$/.test(value)) {
-											return "The ID must contain only numbers.";
-										}
-
-										if (value.length !== 7) {
-											return "The ID must be exactly 7 digits long.";
-										}
-
-										return true;
-									},
-								})}
+								{...register("_id", soldierValidation.id)}
 								error={!!errors._id}
 								helperText={errors._id?.message}
 							></TextField>
@@ -190,25 +161,10 @@ const SoldierFormDialog = ({
 						<TextField
 							label="Limitations"
 							fullWidth
-							{...register("limitations", {
-								setValueAs: (value) => {
-									if (!value || value.trim() === "") {
-										return isEdit ? [] : undefined;
-									}
-
-									const parsedLimitation = value
-										.split(",")
-										.map((item) => item.trim().toLowerCase())
-										.filter((item) => item !== "");
-
-									const uniqueItems = [...new Set(parsedLimitation)];
-									return uniqueItems.length > 0
-										? uniqueItems
-										: isEdit
-											? []
-											: undefined;
-								},
-							})}
+							{...register(
+								"limitations",
+								soldierValidation.limitations(isEdit),
+							)}
 						></TextField>
 					</Stack>
 				</DialogContent>
@@ -217,13 +173,9 @@ const SoldierFormDialog = ({
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={addMutation.isPending}
+						disabled={postMutation.isPending}
 					>
-						{addMutation.isPending
-							? isEdit
-								? "Saving..."
-								: "Creating..."
-							: "Submit"}
+						{postMutation.isPending ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel

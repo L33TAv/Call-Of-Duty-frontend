@@ -17,7 +17,11 @@ const SoldierCard = ({ soldier, setShowToast }) => {
 
 	return (
 		<>
-			<EmptyCard onSelect={setIsDetailsOpen} cardInfo={soldier} isDuty={false}>
+			<EmptyCard
+				onSelect={setIsDetailsOpen}
+				cardInfo={soldier}
+				hoverBorderColor="primary.main"
+			>
 				<CardContent
 					sx={{
 						display: "flex",

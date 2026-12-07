@@ -21,8 +21,8 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 import { fetchResource } from "../api/resourceApi";
 import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
-import useDeleteResource from "../hooks/useDeleteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
+import useResourceMutations from "../hooks/useResourceMutation";
 import DutyFormDialog from "./duties/DutyFormDialog";
 import FeedbackSnackbar from "./FeedbackSnackbar";
 import LoadingSpinner from "./LoadingSpinner";
@@ -240,25 +240,7 @@ export function ResourceTable({ type }) {
 		},
 	});
 
-	const deleteMutation = useDeleteResource(resourceKey, {
-		onSuccess: () => {
-			setEditingTask({ isDetailsOpen: false });
-
-			setShowToast({
-				isOpen: true,
-				message: `${type} deleted successfully!`,
-				severity: "success",
-				isDelete: true,
-			});
-		},
-		onError: (error) => {
-			setShowToast({
-				isOpen: true,
-				message: error.message || `Failed to delete ${type}. Please try again.`,
-				severity: "error",
-			});
-		},
-	});
+	const { deleteMutation } = useResourceMutations(resourceKey);
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -287,7 +269,28 @@ export function ResourceTable({ type }) {
 						setEditingTask(row.original);
 						setIsEditDialogOpen(true);
 					},
-					onDelete: (row) => deleteMutation.mutate(row.original._id),
+					onDelete: (row) =>
+						deleteMutation.mutate(row.original._id, {
+							onSuccess: () => {
+								setEditingTask({ isDetailsOpen: false });
+
+								setShowToast({
+									isOpen: true,
+									message: `${type} deleted successfully!`,
+									severity: "success",
+									isDelete: true,
+								});
+							},
+							onError: (error) => {
+								setShowToast({
+									isOpen: true,
+									message:
+										error.message ||
+										`Failed to delete ${type}. Please try again.`,
+									severity: "error",
+								});
+							},
+						}),
 				}}
 				tableContainerRef={tableContainerRef}
 				loadMoreRef={loadMoreRef}

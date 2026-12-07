@@ -6,7 +6,7 @@ import {
 	DialogTitle,
 	Typography,
 } from "@mui/material";
-import useDeleteResource from "../../hooks/useDeleteResource";
+import useResourceMutations from "../../hooks/useResourceMutation";
 
 const DutyInfoDialog = ({
 	selectedDuty,
@@ -16,27 +16,27 @@ const DutyInfoDialog = ({
 	isDetailsOpen,
 	setShowToast,
 }) => {
-	const deleteMutation = useDeleteResource("duties", {
-		onSuccess: () => {
-			setIsDetailsOpen(false);
-			setShowToast({
-				isOpen: true,
-				message: "Duty deleted successfully!",
-				severity: "success",
-				isDelete: true,
-			});
-		},
-		onError: (error) => {
-			setShowToast({
-				isOpen: true,
-				message: error.message || "Failed to delete duty. Please try again.",
-				severity: "error",
-			});
-		},
-	});
+	const { deleteMutation } = useResourceMutations("duties");
 
 	const onDelete = (dutyId) => {
-		deleteMutation.mutate(dutyId);
+		deleteMutation.mutate(dutyId, {
+			onSuccess: () => {
+				setIsDetailsOpen(false);
+				setShowToast({
+					isOpen: true,
+					message: "Duty deleted successfully!",
+					severity: "success",
+					isDelete: true,
+				});
+			},
+			onError: (error) => {
+				setShowToast({
+					isOpen: true,
+					message: error.message || "Failed to delete duty. Please try again.",
+					severity: "error",
+				});
+			},
+		});
 	};
 
 	return (
