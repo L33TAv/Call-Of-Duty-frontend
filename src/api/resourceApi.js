@@ -7,8 +7,9 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		const message = error.response?.data?.message || error.message;
-		return Promise.reject(new Error(message));
+		error.message = error.response?.data?.message || error.message;
+		error.code = error.response?.data?.code || error.code;
+		return Promise.reject(error);
 	},
 );
 

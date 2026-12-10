@@ -66,12 +66,12 @@ const SoldierFormDialog = ({
 				});
 			},
 			onError: (error) => {
-				if (error.message === "Resource already exists") {
+				if (error.code === "RESOURCE_TAKEN") {
 					setError("_id", {
 						type: "server",
 						message: "This ID is already registered in the system.",
 					});
-				} else if (error.message === "Validation error has occurred") {
+				} else if (error.code === "VALIDATION_ERROR") {
 					setError("root", {
 						type: "server",
 						message: "There was a validation error. Please try again later.",
