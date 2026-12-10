@@ -95,7 +95,7 @@ const DutyFormDialog = ({
 
 		const payload = Object.fromEntries(
 			Object.entries(formattedData).filter(
-				([_, value]) => value !== "" && value !== undefined && value !== null,
+				([, value]) => value !== "" && value !== undefined && value !== null,
 			),
 		);
 

@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Button } from "@mui/material";
 import { useState } from "react";
-import SoldierFormDialog from "./SoldierFormDialog";
+import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
 
 const AddSoldierButton = ({ setShowToast }) => {
 	const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);

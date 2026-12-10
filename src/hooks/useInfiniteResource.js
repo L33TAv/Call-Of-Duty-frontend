@@ -1,9 +1,14 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { fetchResource } from "../api/resourceApi";
+import useDebounce from "./useDebounce";
 
 const PAGE_SIZE = 15;
 
 export default function useInfiniteResource(resource, searchParams) {
+	const nameQuery = searchParams?.get("q") || "";
+
+	const debouncedQuery = useDebounce(nameQuery, 300);
+
 	const {
 		data,
 		fetchNextPage,
@@ -13,24 +18,23 @@ export default function useInfiniteResource(resource, searchParams) {
 		isError,
 		error,
 	} = useInfiniteQuery({
-		queryKey: [resource],
+		queryKey: [resource, debouncedQuery.trim()],
 		queryFn: ({ pageParam }) =>
-			fetchResource(resource, { pageParam, pageSize: PAGE_SIZE }),
+			fetchResource(resource, {
+				pageParam,
+				pageSize: PAGE_SIZE,
+				name: debouncedQuery,
+			}),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage, allPages) =>
 			lastPage.length < PAGE_SIZE ? undefined : allPages.length + 1,
 	});
 
-	const nameQuery = searchParams?.get("q") || "";
-
-	const allItem = data?.pages.flat() || [];
-
-	const filteredItems = allItem.filter((card) =>
-		card.name?.toLowerCase().includes(nameQuery.toLowerCase()),
-	);
+	const filteredItems = data?.pages.flat() || [];
 
 	return {
 		nameQuery,
+		debouncedQuery,
 		filteredItems,
 		fetchNextPage,
 		hasNextPage,

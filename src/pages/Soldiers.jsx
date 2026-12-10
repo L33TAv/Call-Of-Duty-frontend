@@ -10,8 +10,8 @@ import { useSearchParams } from "react-router";
 import FeedbackSnackbar from "../components/FeedbackSnackbar";
 import LoadingSpinner from "../components/LoadingSpinner";
 import SearchBar from "../components/SearchBar";
-import AddSoldierButton from "../components/soldiers/AddSoldierButton";
 import SoldierCard from "../components/soldiers/SoldierCard";
+import AddSoldierButton from "../features/AddSoldierButton";
 import useInfiniteResource from "../hooks/useInfiniteResource";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 
@@ -25,6 +25,7 @@ export default function SoldiersPage() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
+		debouncedQuery,
 		isError,
 		error,
 	} = useInfiniteResource("soldiers", searchParams);
@@ -36,15 +37,6 @@ export default function SoldiersPage() {
 		isFetchingNextPage,
 		fetchNextPage,
 	});
-
-	if (isLoading) return <LoadingSpinner />;
-
-	if (isError)
-		return (
-			<Container sx={{ py: 4 }}>
-				<Alert severity="error">Failed to load soldiers: {error.message}</Alert>
-			</Container>
-		);
 
 	return (
 		<>
@@ -65,43 +57,55 @@ export default function SoldiersPage() {
 					<SearchBar label="Search for a soldier" />
 					<AddSoldierButton setShowToast={setShowToast} />
 				</Box>
-				<Box
-					sx={{
-						gap: 2,
-						display: "grid",
-						gridTemplateColumns: {
-							xs: "repeat(1, 1fr)",
-							sm: "repeat(2, 1fr)",
-							md: "repeat(3, 1fr)",
-							lg: "repeat(5, 1fr)",
-						},
-					}}
-				>
-					{filteredItems.map((soldier) => (
-						<SoldierCard
-							key={soldier._id}
-							soldier={soldier}
-							setShowToast={setShowToast}
+				{isLoading ? (
+					<LoadingSpinner />
+				) : isError ? (
+					<Alert severity="error">
+						Failed to load soldiers: {error.message}
+					</Alert>
+				) : (
+					<>
+						<Box
+							sx={{
+								gap: 2,
+								display: "grid",
+								gridTemplateColumns: {
+									xs: "repeat(1, 1fr)",
+									sm: "repeat(2, 1fr)",
+									md: "repeat(3, 1fr)",
+									lg: "repeat(5, 1fr)",
+								},
+							}}
+						>
+							{filteredItems.map((soldier) => (
+								<SoldierCard
+									key={soldier._id}
+									soldier={soldier}
+									setShowToast={setShowToast}
+								/>
+							))}
+						</Box>
+						{filteredItems.length === 0 &&
+							!isLoading &&
+							nameQuery === debouncedQuery && (
+								<Box sx={{ textAlign: "center", py: 6 }}>
+									<Typography color="text.secondary">
+										{nameQuery
+											? `No soldiers found matching ${nameQuery.trim()}`
+											: "No soldiers found."}
+									</Typography>
+								</Box>
+							)}
+						<div
+							ref={loadMoreRef}
+							style={{ height: "20px", visibility: "hidden" }}
 						/>
-					))}
-				</Box>
-				{filteredItems.length === 0 && !isLoading && (
-					<Box sx={{ textAlign: "center", py: 6 }}>
-						<Typography color="text.secondary">
-							{nameQuery
-								? `No soldiers found matching ${nameQuery}`
-								: "No soldiers found."}
-						</Typography>
-					</Box>
-				)}
-				<div
-					ref={loadMoreRef}
-					style={{ height: "20px", visibility: "hidden" }}
-				/>
-				{isFetchingNextPage && (
-					<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
-						<CircularProgress size={28} color="primary" />
-					</Box>
+						{isFetchingNextPage && (
+							<Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+								<CircularProgress size={28} color="primary" />
+							</Box>
+						)}
+					</>
 				)}
 			</Container>
 
