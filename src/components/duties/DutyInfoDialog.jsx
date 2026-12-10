@@ -16,7 +16,7 @@ const DutyInfoDialog = ({
 	isDetailsOpen,
 	setShowToast,
 }) => {
-	const { deleteMutation } = useResourceMutations("duties");
+	const { deleteMutation, isSaving } = useResourceMutations("duties");
 
 	const onDelete = (dutyId) => {
 		deleteMutation.mutate(dutyId, {
@@ -121,11 +121,9 @@ const DutyInfoDialog = ({
 				<Button
 					color="error"
 					onClick={() => onDelete(selectedDuty._id)}
-					disabled={
-						deleteMutation.isPending || selectedDuty?.status === "scheduled"
-					}
+					disabled={isSaving || selectedDuty?.status === "scheduled"}
 				>
-					{deleteMutation.isPending ? "Deleting..." : "Delete"}
+					{isSaving ? "Deleting..." : "Delete"}
 				</Button>
 				<Button onClick={() => setIsDetailsOpen(false)}>Close</Button>
 			</DialogActions>

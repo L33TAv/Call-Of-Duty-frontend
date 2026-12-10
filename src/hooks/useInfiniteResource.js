@@ -3,7 +3,7 @@ import { fetchResource } from "../api/resourceApi";
 
 const PAGE_SIZE = 15;
 
-export default function useInfiniteResource(resource, searchParams) {
+const useInfiniteResource = (resource, searchParams) => {
 	const {
 		data,
 		fetchNextPage,
@@ -39,4 +39,6 @@ export default function useInfiniteResource(resource, searchParams) {
 		isError,
 		error,
 	};
-}
+};
+
+export default useInfiniteResource;

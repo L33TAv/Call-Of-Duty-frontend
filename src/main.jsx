@@ -13,7 +13,7 @@ const theme = createTheme({
 		},
 		text: {
 			primary: "#F1F5F9",
-			secondary: "rgb(181, 192, 206)",
+			secondary: "#B5C0CE",
 		},
 		primary: {
 			main: "#10B981",
@@ -23,7 +23,7 @@ const theme = createTheme({
 		secondary: {
 			main: "#F59E0B",
 		},
-		divider: "rgba(255, 255, 255, 0.08)",
+		divider: "#FFFFFF14",
 	},
 	typography: {
 		fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',

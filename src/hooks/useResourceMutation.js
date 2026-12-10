@@ -26,7 +26,12 @@ const useResourceMutations = (resource) => {
 		onSuccess: invalidate,
 	});
 
-	return { postMutation, patchMutation, deleteMutation };
+	const isSaving =
+		postMutation.isPending ||
+		patchMutation.isPending ||
+		deleteMutation.isPending;
+
+	return { postMutation, patchMutation, deleteMutation, isSaving };
 };
 
 export default useResourceMutations;

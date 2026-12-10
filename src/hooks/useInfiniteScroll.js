@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 
-export default function useInfiniteScroll({
+const useInfiniteScroll = ({
 	hasNextPage,
 	isFetchingNextPage,
 	fetchNextPage,
-}) {
+}) => {
 	const loadMoreRef = useRef(null);
 
 	useEffect(() => {
@@ -25,4 +25,6 @@ export default function useInfiniteScroll({
 	}, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
 	return loadMoreRef;
-}
+};
+
+export default useInfiniteScroll;
