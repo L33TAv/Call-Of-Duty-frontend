@@ -37,7 +37,7 @@ const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 		defaultValues: EMPTY_SOLDIER_VALUES,
 	});
 
-	const { postMutation, patchMutation, isSaving } =
+	const { postMutation, putMutation, isSaving } =
 		useResourceMutations("soldiers");
 
 	const onSubmit = (data) => {
@@ -76,7 +76,7 @@ const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 		};
 
 		if (isEdit) {
-			patchMutation.mutate({ data, id: soldier?._id }, mutationOptions);
+			putMutation.mutate({ data, id: soldier?._id }, mutationOptions);
 		} else {
 			postMutation.mutate(data, mutationOptions);
 		}

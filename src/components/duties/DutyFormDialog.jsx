@@ -50,7 +50,7 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 		defaultValues: EMPTY_DUTY_VALUES,
 	});
 
-	const { postMutation, patchMutation, isSaving } =
+	const { postMutation, putMutation, isSaving } =
 		useResourceMutations("duties");
 
 	const onSubmit = (data) => {
@@ -89,7 +89,7 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 		);
 
 		if (isEdit) {
-			patchMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
+			putMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
 		} else {
 			postMutation.mutate(payload, mutationOptions);
 		}

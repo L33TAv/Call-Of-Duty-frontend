@@ -47,8 +47,8 @@ export const deleteResource = async ({ resource, id }) => {
 	return response.data;
 };
 
-export const patchResource = async (resource, { paramId, newData }) => {
+export const putResource = async (resource, { paramId, newData }) => {
 	const endpoint = getEndpoint(resource);
-	const response = await axiosInstance.patch(`${endpoint}/${paramId}`, newData);
+	const response = await axiosInstance.put(`${endpoint}/${paramId}`, newData);
 	return response.data;
 };
