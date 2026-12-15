@@ -55,8 +55,7 @@ export default function HomePage() {
 					borderRadius: 4,
 					border: 1,
 					borderColor: "divider",
-					background:
-						"radial-gradient(circle at top, rgba(16, 185, 129, 0.14), rgba(17, 24, 39, 0.6) 65%)",
+					background: "radial-gradient(circle at top, #10B98124, #111827A6)",
 				}}
 			>
 				<Typography
