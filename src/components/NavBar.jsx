@@ -1,3 +1,4 @@
+import GpsFixedIcon from "@mui/icons-material/GpsFixed";
 import MenuIcon from "@mui/icons-material/Menu";
 import {
 	AppBar,
@@ -12,14 +13,14 @@ import {
 	Toolbar,
 	Typography,
 } from "@mui/material";
-import { useCallBack, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { Link } from "react-router";
 
 const NavBar = () => {
-	const [isOpen, setIsOpen] = useState(false);
+	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-	const handleDrawerToggle = useCallBack(() => {
-		setIsOpen((prev) => !prev);
+	const handleDrawerToggle = useCallback(() => {
+		setIsDrawerOpen((prev) => !prev);
 	}, []);
 
 	return (
@@ -27,42 +28,59 @@ const NavBar = () => {
 			<Toolbar
 				sx={(theme) => ({
 					minHeight: "40px",
+					display: "flex",
+					justifyContent: "space-between",
 
 					[theme.breakpoints.up("md")]: {
 						minHeight: { xs: "40px", md: "60px" },
-						display: "flex",
-						justifyContent: "space-around",
 					},
 				})}
 			>
-				<Typography
-					variant="h6"
-					component="div"
+				<Box
 					sx={{
-						flexGrow: {
-							xs: 1,
-							md: 0,
-						},
-						fontWeight: "Bold",
-						fontSize: 25,
+						display: "flex",
+						flexDirection: "row",
+						alignItems: "center",
+						gap: 1,
 					}}
 				>
-					Call of duty
-				</Typography>
+					<GpsFixedIcon sx={{ display: { xs: "none", md: "block" } }} />
+					<Typography
+						variant="h6"
+						component="div"
+						noWrap
+						sx={{
+							flexGrow: {
+								xs: 1,
+								md: 0,
+							},
+							fontWeight: "Bold",
+							fontSize: {
+								xs: 17,
+								sm: 20,
+								md: 25,
+							},
+						}}
+					>
+						Call of duty
+					</Typography>
+				</Box>
 
-				<Box sx={{ display: { xs: "none", md: "block" } }}>
-					<Button color="inherit" component={Link} to="/">
-						Home
-					</Button>
-					<Button color="inherit" component={Link} to="/soldiers">
-						Soldiers
-					</Button>
-					<Button color="inherit" component={Link} to="/duties">
-						Duties
-					</Button>
-					<Button color="inherit" component={Link} to="/admin">
-						Admin
-					</Button>
+				<Box sx={{ display: "flex", flexDirection: "row" }}>
+					<Box sx={{ display: { xs: "none", md: "block" } }}>
+						<Button color="inherit" component={Link} to="/">
+							Home
+						</Button>
+						<Button color="inherit" component={Link} to="/soldiers">
+							Soldiers
+						</Button>
+						<Button color="inherit" component={Link} to="/duties">
+							Duties
+						</Button>
+						<Button color="inherit" component={Link} to="/admin">
+							Admin
+						</Button>
+					</Box>
 				</Box>
 
 				<Box sx={{ display: { xs: "block", md: "none" } }}>
@@ -70,8 +88,7 @@ const NavBar = () => {
 						<MenuIcon />
 					</IconButton>
 				</Box>
-
-				<Drawer anchor="right" open={isOpen} onClose={handleDrawerToggle}>
+				<Drawer anchor="right" open={isDrawerOpen} onClose={handleDrawerToggle}>
 					<Box onClick={handleDrawerToggle} sx={{ width: 200, pt: 2 }}>
 						<List>
 							<ListItem disablePadding>
