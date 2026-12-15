@@ -6,11 +6,11 @@ const FeedbackSnackbar = ({ handleShowToast, showToast }) => {
 		<Snackbar
 			open={showToast.isOpen}
 			autoHideDuration={2000}
-			onClose={() => handleShowToast({ isOpen: false })}
+			onClose={() => handleShowToast((prev) => ({ ...prev, isOpen: false }))}
 			anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
 		>
 			<Alert
-				onClose={() => handleShowToast({ isOpen: false })}
+				onClose={() => handleShowToast((prev) => ({ ...prev, isOpen: false }))}
 				severity={showToast?.severity || "info"}
 				variant="filled"
 				icon={

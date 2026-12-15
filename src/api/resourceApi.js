@@ -7,8 +7,9 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		const message = error.response?.data?.message || error.message;
-		return Promise.reject(new Error(message));
+		error.message = error.response?.data?.message || error.message;
+		error.code = error.response?.data?.code || error.code;
+		return Promise.reject(error);
 	},
 );
 
@@ -51,8 +52,8 @@ export const deleteResource = async ({ resource, id }) => {
 	return response.data;
 };
 
-export const patchResource = async (resource, { paramId, newData }) => {
+export const putResource = async (resource, { paramId, newData }) => {
 	const endpoint = getEndpoint(resource);
-	const response = await axiosInstance.patch(`${endpoint}/${paramId}`, newData);
+	const response = await axiosInstance.put(`${endpoint}/${paramId}`, newData);
 	return response.data;
 };

@@ -22,13 +22,7 @@ const EMPTY_SOLDIER_VALUES = {
 	limitations: "",
 };
 
-const SoldierFormDialog = ({
-	soldier,
-	setIsDetailsOpen,
-	setIsOpen,
-	isOpen,
-	setShowToast,
-}) => {
+const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 	const isEdit = Boolean(soldier?._id);
 
 	const {
@@ -43,20 +37,17 @@ const SoldierFormDialog = ({
 		defaultValues: EMPTY_SOLDIER_VALUES,
 	});
 
-	const { postMutation, patchMutation } = useResourceMutations("soldiers");
+	const { postMutation, putMutation, isSaving } =
+		useResourceMutations("soldiers");
 
 	const onSubmit = (data) => {
 		const mutationOptions = {
 			onSuccess: () => {
-				if (isEdit && setIsDetailsOpen) {
-					setIsDetailsOpen(false);
-				}
-
 				setIsOpen(false);
 
 				reset();
 
-				setShowToast({
+				onSuccess?.({
 					isOpen: true,
 					message: isEdit
 						? "Soldier updated successfully!"
@@ -65,12 +56,12 @@ const SoldierFormDialog = ({
 				});
 			},
 			onError: (error) => {
-				if (error.message === "Resource already exists") {
+				if (error.code === "RESOURCE_TAKEN") {
 					setError("_id", {
 						type: "server",
 						message: "This ID is already registered in the system.",
 					});
-				} else if (error.message === "Validation error has occurred") {
+				} else if (error.code === "VALIDATION_ERROR") {
 					setError("root", {
 						type: "server",
 						message: "There was a validation error. Please try again later.",
@@ -85,7 +76,7 @@ const SoldierFormDialog = ({
 		};
 
 		if (isEdit) {
-			patchMutation.mutate({ data, id: soldier?._id }, mutationOptions);
+			putMutation.mutate({ data, id: soldier?._id }, mutationOptions);
 		} else {
 			postMutation.mutate(data, mutationOptions);
 		}
@@ -99,15 +90,13 @@ const SoldierFormDialog = ({
 
 	useEffect(() => {
 		if (!isOpen) return;
-		if (isEdit) {
-			reset({
-				name: soldier.name ?? "",
-				rankName: soldier.rank?.name ?? "",
-				limitations: soldier.limitations?.join(", ") ?? "",
-			});
-		} else {
-			reset(EMPTY_SOLDIER_VALUES);
-		}
+		isEdit
+			? reset({
+					name: soldier.name ?? "",
+					rankName: soldier.rank?.name ?? "",
+					limitations: soldier.limitations?.join(", ") ?? "",
+				})
+			: reset(EMPTY_SOLDIER_VALUES);
 	}, [isOpen, isEdit, soldier, reset]);
 
 	return (
@@ -173,9 +162,9 @@ const SoldierFormDialog = ({
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={postMutation.isPending}
+						disabled={isSaving}
 					>
-						{postMutation.isPending ? "Saving..." : "Submit"}
+						{isSaving ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel

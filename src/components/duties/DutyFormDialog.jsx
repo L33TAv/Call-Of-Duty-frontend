@@ -36,13 +36,7 @@ const toDateTimeLocal = (isoString) => {
 	return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 };
 
-const DutyFormDialog = ({
-	duty,
-	setIsDetailsOpen,
-	setIsOpen,
-	isOpen,
-	setShowToast,
-}) => {
+const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 	const isEdit = Boolean(duty?._id);
 
 	const {
@@ -56,20 +50,15 @@ const DutyFormDialog = ({
 		defaultValues: EMPTY_DUTY_VALUES,
 	});
 
-	const { postMutation, patchMutation } = useResourceMutations("duties");
+	const { postMutation, putMutation, isSaving } =
+		useResourceMutations("duties");
 
 	const onSubmit = (data) => {
 		const mutationOptions = {
 			onSuccess: () => {
-				if (isEdit && setIsDetailsOpen) {
-					setIsDetailsOpen(false);
-				}
-
 				setIsOpen(false);
-
 				reset();
-
-				setShowToast({
+				onSuccess?.({
 					isOpen: true,
 					message: isEdit
 						? "Duty updated successfully!"
@@ -100,7 +89,7 @@ const DutyFormDialog = ({
 		);
 
 		if (isEdit) {
-			patchMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
+			putMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
 		} else {
 			postMutation.mutate(payload, mutationOptions);
 		}
@@ -114,25 +103,23 @@ const DutyFormDialog = ({
 
 	useEffect(() => {
 		if (!isOpen) return;
-		if (isEdit) {
-			reset({
-				name: duty.name ?? "",
-				description: duty.description ?? "",
-				location: {
-					type: "Point",
-					coordinates: duty.location?.coordinates?.join(", ") ?? "",
-				},
-				constraints: duty.constraints?.join(", ") ?? "",
-				startTime: toDateTimeLocal(duty.startTime) || "",
-				endTime: toDateTimeLocal(duty.endTime) || "",
-				soldiersRequired: duty.soldiersRequired ?? "",
-				value: duty.value ?? "",
-				minRank: duty.minRank ?? "",
-				maxRank: duty.maxRank ?? "",
-			});
-		} else {
-			reset(EMPTY_DUTY_VALUES);
-		}
+		isEdit
+			? reset({
+					name: duty.name ?? "",
+					description: duty.description ?? "",
+					location: {
+						type: "Point",
+						coordinates: duty.location?.coordinates?.join(", ") ?? "",
+					},
+					constraints: duty.constraints?.join(", ") ?? "",
+					startTime: toDateTimeLocal(duty.startTime) || "",
+					endTime: toDateTimeLocal(duty.endTime) || "",
+					soldiersRequired: duty.soldiersRequired ?? "",
+					value: duty.value ?? "",
+					minRank: duty.minRank ?? "",
+					maxRank: duty.maxRank ?? "",
+				})
+			: reset(EMPTY_DUTY_VALUES);
 	}, [isOpen, isEdit, duty, reset]);
 
 	return (
@@ -278,9 +265,9 @@ const DutyFormDialog = ({
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={postMutation.isPending}
+						disabled={isSaving}
 					>
-						{postMutation.isPending ? "Saving..." : "Submit"}
+						{isSaving ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel

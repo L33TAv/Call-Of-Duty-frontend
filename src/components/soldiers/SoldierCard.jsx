@@ -15,6 +15,12 @@ const SoldierCard = ({ soldier, setShowToast }) => {
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
+	const onSuccess = (toastOptions) => {
+		setIsDetailsOpen(false);
+		setShowToast(toastOptions);
+		setIsEditDialogOpen(false);
+	};
+
 	return (
 		<>
 			<EmptyCard
@@ -96,7 +102,22 @@ const SoldierCard = ({ soldier, setShowToast }) => {
 					isEditDialogOpen={isEditDialogOpen}
 					setIsEditDialogOpen={setIsEditDialogOpen}
 					isDetailsOpen={isDetailsOpen}
-					setShowToast={setShowToast}
+					onSuccess={() =>
+						onSuccess({
+							isOpen: true,
+							message: "Soldier deleted successfully!",
+							severity: "success",
+							isDelete: true,
+						})
+					}
+					onError={(error) => {
+						setShowToast({
+							isOpen: true,
+							message:
+								error.message || "Failed to delete soldier. Please try again.",
+							severity: "error",
+						});
+					}}
 				/>
 			)}
 
@@ -105,8 +126,7 @@ const SoldierCard = ({ soldier, setShowToast }) => {
 					isOpen={isEditDialogOpen}
 					setIsOpen={setIsEditDialogOpen}
 					soldier={soldier}
-					setIsDetailsOpen={setIsDetailsOpen}
-					setShowToast={setShowToast}
+					onSuccess={onSuccess}
 				/>
 			)}
 		</>

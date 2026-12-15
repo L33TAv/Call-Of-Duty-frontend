@@ -4,7 +4,7 @@ import useDebounce from "./useDebounce";
 
 const PAGE_SIZE = 15;
 
-export default function useInfiniteResource(resource, searchParams) {
+const useInfiniteResource = (resource, searchParams) => {
 	const nameQuery = searchParams?.get("q") || "";
 
 	const debouncedQuery = useDebounce(nameQuery, 300);
@@ -43,4 +43,6 @@ export default function useInfiniteResource(resource, searchParams) {
 		isError,
 		error,
 	};
-}
+};
+
+export default useInfiniteResource;
