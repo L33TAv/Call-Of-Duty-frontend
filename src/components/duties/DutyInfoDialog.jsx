@@ -14,27 +14,18 @@ const DutyInfoDialog = ({
 	setIsEditDialogOpen,
 	setIsDetailsOpen,
 	isDetailsOpen,
-	setShowToast,
+	onError,
+	onSuccess,
 }) => {
 	const { deleteMutation, isSaving } = useResourceMutations("duties");
 
 	const onDelete = (dutyId) => {
 		deleteMutation.mutate(dutyId, {
 			onSuccess: () => {
-				setIsDetailsOpen(false);
-				setShowToast({
-					isOpen: true,
-					message: "Duty deleted successfully!",
-					severity: "success",
-					isDelete: true,
-				});
+				onSuccess?.();
 			},
 			onError: (error) => {
-				setShowToast({
-					isOpen: true,
-					message: error.message || "Failed to delete duty. Please try again.",
-					severity: "error",
-				});
+				onError?.(error);
 			},
 		});
 	};

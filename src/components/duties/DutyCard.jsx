@@ -8,6 +8,12 @@ const DutyCard = ({ duty, setShowToast }) => {
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
+	const onSuccess = (toastOptions) => {
+		setIsDetailsOpen(false);
+		setShowToast(toastOptions);
+		setIsEditDialogOpen(false);
+	};
+
 	return (
 		<>
 			<EmptyCard
@@ -68,7 +74,22 @@ const DutyCard = ({ duty, setShowToast }) => {
 					isEditDialogOpen={isEditDialogOpen}
 					setIsEditDialogOpen={setIsEditDialogOpen}
 					isDetailsOpen={isDetailsOpen}
-					setShowToast={setShowToast}
+					onSuccess={() =>
+						onSuccess({
+							isOpen: true,
+							message: "Duty deleted successfully!",
+							severity: "success",
+							isDelete: true,
+						})
+					}
+					onError={(error) => {
+						setShowToast({
+							isOpen: true,
+							message:
+								error.message || "Failed to delete duty. Please try again.",
+							severity: "error",
+						});
+					}}
 				/>
 			)}
 
@@ -77,8 +98,7 @@ const DutyCard = ({ duty, setShowToast }) => {
 					isOpen={isEditDialogOpen}
 					setIsOpen={setIsEditDialogOpen}
 					duty={duty}
-					setIsDetailsOpen={setIsDetailsOpen}
-					setShowToast={setShowToast}
+					onSuccess={onSuccess}
 				/>
 			)}
 		</>

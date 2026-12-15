@@ -14,28 +14,18 @@ const SoldierInfoDialog = ({
 	setIsEditDialogOpen,
 	setIsDetailsOpen,
 	isDetailsOpen,
-	setShowToast,
+	onSuccess,
+	onError,
 }) => {
 	const { deleteMutation, isSaving } = useResourceMutations("soldiers");
 
 	const onDelete = (soldierId) => {
 		deleteMutation.mutate(soldierId, {
 			onSuccess: () => {
-				setIsDetailsOpen(false);
-				setShowToast({
-					isOpen: true,
-					message: "Soldier deleted successfully!",
-					severity: "success",
-					isDelete: true,
-				});
+				onSuccess?.();
 			},
 			onError: (error) => {
-				setShowToast({
-					isOpen: true,
-					message:
-						error.message || "Failed to delete soldier. Please try again.",
-					severity: "error",
-				});
+				onError?.(error);
 			},
 		});
 	};

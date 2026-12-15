@@ -36,13 +36,7 @@ const toDateTimeLocal = (isoString) => {
 	return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 };
 
-const DutyFormDialog = ({
-	duty,
-	setIsDetailsOpen,
-	setIsOpen,
-	isOpen,
-	setShowToast,
-}) => {
+const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 	const isEdit = Boolean(duty?._id);
 
 	const {
@@ -62,15 +56,9 @@ const DutyFormDialog = ({
 	const onSubmit = (data) => {
 		const mutationOptions = {
 			onSuccess: () => {
-				if (isEdit && setIsDetailsOpen) {
-					setIsDetailsOpen(false);
-				}
-
 				setIsOpen(false);
-
 				reset();
-
-				setShowToast({
+				onSuccess?.({
 					isOpen: true,
 					message: isEdit
 						? "Duty updated successfully!"

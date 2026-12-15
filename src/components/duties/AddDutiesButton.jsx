@@ -27,7 +27,7 @@ const AddDutiesButton = ({ setShowToast }) => {
 			<DutyFormDialog
 				isOpen={isAddDialogOpen}
 				setIsOpen={setIsAddDialogOpen}
-				setShowToast={setShowToast}
+				onSuccess={setShowToast}
 			/>
 		</>
 	);

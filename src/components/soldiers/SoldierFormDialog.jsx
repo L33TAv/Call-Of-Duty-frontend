@@ -22,13 +22,7 @@ const EMPTY_SOLDIER_VALUES = {
 	limitations: "",
 };
 
-const SoldierFormDialog = ({
-	soldier,
-	setIsDetailsOpen,
-	setIsOpen,
-	isOpen,
-	setShowToast,
-}) => {
+const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 	const isEdit = Boolean(soldier?._id);
 
 	const {
@@ -49,15 +43,11 @@ const SoldierFormDialog = ({
 	const onSubmit = (data) => {
 		const mutationOptions = {
 			onSuccess: () => {
-				if (isEdit && setIsDetailsOpen) {
-					setIsDetailsOpen(false);
-				}
-
 				setIsOpen(false);
 
 				reset();
 
-				setShowToast({
+				onSuccess?.({
 					isOpen: true,
 					message: isEdit
 						? "Soldier updated successfully!"

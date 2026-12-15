@@ -27,7 +27,7 @@ const AddSoldierButton = ({ setShowToast }) => {
 			<SoldierFormDialog
 				isOpen={isAddDialogOpen}
 				setIsOpen={setIsAddDialogOpen}
-				setShowToast={setShowToast}
+				onSuccess={setShowToast}
 			/>
 		</>
 	);
