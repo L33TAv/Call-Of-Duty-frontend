@@ -11,7 +11,7 @@ import VectorLayer from "ol/layer/Vector";
 import { fromLonLat } from "ol/proj";
 import VectorSource from "ol/source/Vector";
 
-export default function PointOLMap({ lon, lat }) {
+const PointOLMap = ({ lon, lat }) => {
 	const mapRef = useRef(null);
 
 	useEffect(() => {
@@ -59,4 +59,6 @@ export default function PointOLMap({ lon, lat }) {
 	}, [lon, lat]);
 
 	return <div ref={mapRef} style={{ width: "100%", height: "400px" }} />;
-}
+};
+
+export default PointOLMap;
