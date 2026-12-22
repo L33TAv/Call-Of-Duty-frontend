@@ -11,6 +11,7 @@ import {
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import useResourceMutations from "../../hooks/useResourceMutation";
+import formatDutyPayload from "../../utils/formatDutyPayload";
 import { dutyValidation } from "./dutyValidation";
 
 const EMPTY_DUTY_VALUES = {
@@ -36,6 +37,22 @@ const toDateTimeLocal = (isoString) => {
 	return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 };
 
+const formatDutyForForm = (duty) => ({
+	name: duty.name ?? "",
+	description: duty.description ?? "",
+	location: {
+		type: "Point",
+		coordinates: duty.location?.coordinates?.join(", ") ?? "",
+	},
+	constraints: duty.constraints?.join(", ") ?? "",
+	startTime: toDateTimeLocal(duty.startTime),
+	endTime: toDateTimeLocal(duty.endTime),
+	soldiersRequired: duty.soldiersRequired ?? "",
+	value: duty.value ?? "",
+	minRank: duty.minRank ?? "",
+	maxRank: duty.maxRank ?? "",
+});
+
 const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 	const isEdit = Boolean(duty?._id);
 
@@ -50,7 +67,7 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 		defaultValues: EMPTY_DUTY_VALUES,
 	});
 
-	const { postMutation, putMutation, isSaving } =
+	const { postMutation, putMutation, isMutating } =
 		useResourceMutations("duties");
 
 	const onSubmit = (data) => {
@@ -74,24 +91,13 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 				});
 			},
 		};
-		const formattedData = {
-			...data,
-			startTime: data.startTime
-				? new Date(data.startTime).toISOString()
-				: undefined,
-			endTime: data.endTime ? new Date(data.endTime).toISOString() : undefined,
-		};
 
-		const payload = Object.fromEntries(
-			Object.entries(formattedData).filter(
-				([, value]) => value !== "" && value !== undefined && value !== null,
-			),
-		);
+		const dutyPayload = formatDutyPayload(data);
 
 		if (isEdit) {
-			putMutation.mutate({ data: payload, id: duty?._id }, mutationOptions);
+			putMutation.mutate({ data: dutyPayload, id: duty?._id }, mutationOptions);
 		} else {
-			postMutation.mutate(payload, mutationOptions);
+			postMutation.mutate(dutyPayload, mutationOptions);
 		}
 	};
 
@@ -103,23 +109,9 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 
 	useEffect(() => {
 		if (!isOpen) return;
-		isEdit
-			? reset({
-					name: duty.name ?? "",
-					description: duty.description ?? "",
-					location: {
-						type: "Point",
-						coordinates: duty.location?.coordinates?.join(", ") ?? "",
-					},
-					constraints: duty.constraints?.join(", ") ?? "",
-					startTime: toDateTimeLocal(duty.startTime) || "",
-					endTime: toDateTimeLocal(duty.endTime) || "",
-					soldiersRequired: duty.soldiersRequired ?? "",
-					value: duty.value ?? "",
-					minRank: duty.minRank ?? "",
-					maxRank: duty.maxRank ?? "",
-				})
-			: reset(EMPTY_DUTY_VALUES);
+
+		const dutyValues = isEdit ? formatDutyForForm(duty) : EMPTY_DUTY_VALUES;
+		reset(dutyValues);
 	}, [isOpen, isEdit, duty, reset]);
 
 	return (
@@ -265,9 +257,9 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={isSaving}
+						disabled={isMutating}
 					>
-						{isSaving ? "Saving..." : "Submit"}
+						{isMutating ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel
