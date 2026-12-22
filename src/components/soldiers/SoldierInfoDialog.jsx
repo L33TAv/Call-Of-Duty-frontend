@@ -17,7 +17,7 @@ const SoldierInfoDialog = ({
 	onSuccess,
 	onError,
 }) => {
-	const { deleteMutation, isSaving } = useResourceMutations("soldiers");
+	const { deleteMutation, isMutating } = useResourceMutations("soldiers");
 
 	const onDelete = (soldierId) => {
 		deleteMutation.mutate(soldierId, {
@@ -71,9 +71,9 @@ const SoldierInfoDialog = ({
 				<Button
 					color="error"
 					onClick={() => onDelete(selectedSoldier._id)}
-					disabled={isSaving}
+					disabled={isMutating}
 				>
-					{isSaving ? "Deleting..." : "Delete"}
+					{isMutating ? "Deleting..." : "Delete"}
 				</Button>
 				<Button onClick={() => setIsDetailsOpen(false)}>Close</Button>
 			</DialogActions>

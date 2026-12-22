@@ -37,7 +37,7 @@ const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 		defaultValues: EMPTY_SOLDIER_VALUES,
 	});
 
-	const { postMutation, putMutation, isSaving } =
+	const { postMutation, putMutation, isMutating } =
 		useResourceMutations("soldiers");
 
 	const onSubmit = (data) => {
@@ -90,13 +90,16 @@ const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 
 	useEffect(() => {
 		if (!isOpen) return;
-		isEdit
-			? reset({
+
+		const soldierValues = isEdit
+			? {
 					name: soldier.name ?? "",
 					rankName: soldier.rank?.name ?? "",
 					limitations: soldier.limitations?.join(", ") ?? "",
-				})
-			: reset(EMPTY_SOLDIER_VALUES);
+				}
+			: EMPTY_SOLDIER_VALUES;
+
+		reset(soldierValues);
 	}, [isOpen, isEdit, soldier, reset]);
 
 	return (
@@ -162,9 +165,9 @@ const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 						type="submit"
 						variant="contained"
 						color="primary"
-						disabled={isSaving}
+						disabled={isMutating}
 					>
-						{isSaving ? "Saving..." : "Submit"}
+						{isMutating ? "Saving..." : "Submit"}
 					</Button>
 					<Button onClick={handleClose} color="inherit">
 						Cancel
