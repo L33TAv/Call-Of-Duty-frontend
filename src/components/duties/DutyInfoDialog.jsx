@@ -19,6 +19,8 @@ const DutyInfoDialog = ({
 }) => {
 	const { deleteMutation, isMutating } = useResourceMutations("duties");
 
+	if (!selectedDuty) return null;
+
 	const onDelete = (dutyId) => {
 		deleteMutation.mutate(dutyId, {
 			onSuccess: () => {
@@ -45,78 +47,78 @@ const DutyInfoDialog = ({
 				},
 			}}
 		>
-			<DialogTitle>{selectedDuty?.name}</DialogTitle>
+			<DialogTitle>{selectedDuty.name}</DialogTitle>
 			<DialogContent dividers>
 				<Typography variant="body2" sx={{ mb: 1 }}>
-					<strong>ID:</strong> {selectedDuty?._id}
+					<strong>ID:</strong> {selectedDuty._id}
 				</Typography>
 				<Typography variant="body2" sx={{ mb: 1 }}>
-					<strong>Description:</strong> {selectedDuty?.description || "None"}
+					<strong>Description:</strong> {selectedDuty.description || "None"}
 				</Typography>
 				<Typography variant="body2" sx={{ mb: 1 }}>
 					<strong>Coordinates: </strong>
-					{selectedDuty?.location?.coordinates?.join(", ") || "Unknown"}
+					{selectedDuty.location?.coordinates?.join(", ") || "Unknown"}
 				</Typography>
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Constraints:</strong>{" "}
-					{selectedDuty?.constraints?.join(", ") || "None"}
+					{selectedDuty.constraints?.join(", ") || "None"}
 				</Typography>
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Start Time:</strong>{" "}
-					{selectedDuty?.startTime
-						? new Date(selectedDuty?.startTime).toLocaleString()
+					{selectedDuty.startTime
+						? new Date(selectedDuty.startTime).toLocaleString()
 						: "Unknown"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>End Time:</strong>{" "}
-					{selectedDuty?.endTime
-						? new Date(selectedDuty?.endTime).toLocaleString()
+					{selectedDuty.endTime
+						? new Date(selectedDuty.endTime).toLocaleString()
 						: "Unknown"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Soldiers Required:</strong>{" "}
-					{selectedDuty?.soldiersRequired ?? "Unknown"}
+					{selectedDuty.soldiersRequired ?? "Unknown"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-					<strong>Value:</strong> {selectedDuty?.value ?? "Unknown"}
+					<strong>Value:</strong> {selectedDuty.value ?? "Unknown"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Soldiers:</strong>
-					{selectedDuty?.soldiers?.length > 0
-						? selectedDuty?.soldiers.join(", ")
+					{selectedDuty.soldiers?.length > 0
+						? selectedDuty.soldiers.join(", ")
 						: " None assigned"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Minimum Rank:</strong>{" "}
-					{selectedDuty?.minRank ?? " Not assigned"}
+					{selectedDuty.minRank ?? " Not assigned"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Maximum Rank:</strong>{" "}
-					{selectedDuty?.maxRank ?? " Not assigned"}
+					{selectedDuty.maxRank ?? " Not assigned"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-					<strong>status:</strong> {selectedDuty?.status ?? " Not assigned"}
+					<strong>status:</strong> {selectedDuty.status ?? " Not assigned"}
 				</Typography>
 			</DialogContent>
 			<DialogActions>
 				<Button
 					color="info"
 					onClick={() => setIsEditDialogOpen(true)}
-					disabled={isEditDialogOpen || selectedDuty?.status === "scheduled"}
+					disabled={isEditDialogOpen || selectedDuty.status === "scheduled"}
 				>
 					Edit
 				</Button>
 				<Button
 					color="error"
 					onClick={() => onDelete(selectedDuty._id)}
-					disabled={isMutating || selectedDuty?.status === "scheduled"}
+					disabled={isMutating || selectedDuty.status === "scheduled"}
 				>
 					{isMutating ? "Deleting..." : "Delete"}
 				</Button>
