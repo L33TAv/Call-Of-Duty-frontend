@@ -21,12 +21,8 @@ const SoldierInfoDialog = ({
 
 	const onDelete = (soldierId) => {
 		deleteMutation.mutate(soldierId, {
-			onSuccess: () => {
-				onSuccess?.();
-			},
-			onError: (error) => {
-				onError?.(error);
-			},
+			onSuccess,
+			onError,
 		});
 	};
 

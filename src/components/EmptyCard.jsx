@@ -14,28 +14,16 @@ const CARD_SX = {
 	transition: "transform 0.25s ease, border-color 0.25s ease",
 	"&:hover": {
 		transform: "translateY(-2px)",
-		borderColor: "primary.dark",
+		borderColor: "primary.main",
 	},
 };
 
-const EmptyCard = ({
-	children,
-	onSelect,
-	hoverBorderColor = "primary.main",
-}) => {
+const EmptyCard = ({ children, onSelect, additionalStyle }) => {
 	return (
 		<Card
 			variant="outlined"
 			onClick={() => onSelect?.(true)}
-			sx={{
-				...CARD_SX,
-				...{
-					"&:hover": {
-						transform: "translateY(-2px)",
-						borderColor: hoverBorderColor,
-					},
-				},
-			}}
+			sx={[CARD_SX, additionalStyle]}
 		>
 			{children}
 		</Card>

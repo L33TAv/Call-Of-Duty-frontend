@@ -37,6 +37,22 @@ const toDateTimeLocal = (isoString) => {
 	return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 };
 
+const formatDutyForForm = (duty) => ({
+	name: duty.name ?? "",
+	description: duty.description ?? "",
+	location: {
+		type: "Point",
+		coordinates: duty.location?.coordinates?.join(", ") ?? "",
+	},
+	constraints: duty.constraints?.join(", ") ?? "",
+	startTime: toDateTimeLocal(duty.startTime),
+	endTime: toDateTimeLocal(duty.endTime),
+	soldiersRequired: duty.soldiersRequired ?? "",
+	value: duty.value ?? "",
+	minRank: duty.minRank ?? "",
+	maxRank: duty.maxRank ?? "",
+});
+
 const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 	const isEdit = Boolean(duty?._id);
 
@@ -93,24 +109,8 @@ const DutyFormDialog = ({ duty, setIsOpen, isOpen, onSuccess }) => {
 
 	useEffect(() => {
 		if (!isOpen) return;
-		const dutyValues = isEdit
-			? {
-					name: duty.name ?? "",
-					description: duty.description ?? "",
-					location: {
-						type: "Point",
-						coordinates: duty.location?.coordinates?.join(", ") ?? "",
-					},
-					constraints: duty.constraints?.join(", ") ?? "",
-					startTime: toDateTimeLocal(duty.startTime) || "",
-					endTime: toDateTimeLocal(duty.endTime) || "",
-					soldiersRequired: duty.soldiersRequired ?? "",
-					value: duty.value ?? "",
-					minRank: duty.minRank ?? "",
-					maxRank: duty.maxRank ?? "",
-				}
-			: EMPTY_DUTY_VALUES;
 
+		const dutyValues = isEdit ? formatDutyForForm(duty) : EMPTY_DUTY_VALUES;
 		reset(dutyValues);
 	}, [isOpen, isEdit, duty, reset]);
 

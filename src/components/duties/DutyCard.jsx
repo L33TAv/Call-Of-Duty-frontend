@@ -19,9 +19,12 @@ const DutyCard = ({ duty, setShowToast }) => {
 			<EmptyCard
 				onSelect={setIsDetailsOpen}
 				cardInfo={duty}
-				hoverBorderColor={
-					duty.status === "scheduled" ? "primary.main" : "error.main"
-				}
+				additionalStyle={{
+					"&:hover": {
+						borderColor:
+							duty.status === "scheduled" ? "primary.main" : "error.main",
+					},
+				}}
 			>
 				<CardContent
 					sx={{

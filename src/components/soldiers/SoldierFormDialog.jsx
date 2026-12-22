@@ -61,15 +61,15 @@ const SoldierFormDialog = ({ soldier, setIsOpen, isOpen, onSuccess }) => {
 						type: "server",
 						message: "This ID is already registered in the system.",
 					});
-				} else if (error.code === "VALIDATION_ERROR") {
-					setError("root", {
-						type: "server",
-						message: "There was a validation error. Please try again later.",
-					});
 				} else {
+					const baseErrorMessage =
+						error.code === "VALIDATION_ERROR"
+							? "There was a validation error."
+							: "Something went wrong.";
+
 					setError("root", {
 						type: "server",
-						message: "Something went wrong. Please try again later.",
+						message: `${baseErrorMessage} Please try again later.`,
 					});
 				}
 			},
