@@ -5,7 +5,7 @@ import useDebounce from "./useDebounce";
 const PAGE_SIZE = 15;
 
 const useInfiniteResource = (resource, searchParams) => {
-	const nameQuery = searchParams?.get("q") || "";
+	const nameQuery = searchParams?.get("q")?.trim() || "";
 
 	const debouncedQuery = useDebounce(nameQuery, 300);
 
@@ -18,7 +18,7 @@ const useInfiniteResource = (resource, searchParams) => {
 		isError,
 		error,
 	} = useInfiniteQuery({
-		queryKey: [resource, debouncedQuery.trim()],
+		queryKey: [resource, debouncedQuery],
 		queryFn: ({ pageParam }) =>
 			fetchResource(resource, {
 				pageParam,
