@@ -64,14 +64,14 @@ const DutyInfoDialog = ({
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Start Time:</strong>{" "}
 					{selectedDuty?.startTime
-						? new Date(selectedDuty.startTime).toLocaleString()
+						? new Date(selectedDuty?.startTime).toLocaleString()
 						: "Unknown"}
 				</Typography>
 
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>End Time:</strong>{" "}
 					{selectedDuty?.endTime
-						? new Date(selectedDuty.endTime).toLocaleString()
+						? new Date(selectedDuty?.endTime).toLocaleString()
 						: "Unknown"}
 				</Typography>
 
@@ -99,6 +99,10 @@ const DutyInfoDialog = ({
 				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
 					<strong>Maximum Rank:</strong>{" "}
 					{selectedDuty?.maxRank ?? " Not assigned"}
+				</Typography>
+
+				<Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+					<strong>status:</strong> {selectedDuty?.status ?? " Not assigned"}
 				</Typography>
 			</DialogContent>
 			<DialogActions>
