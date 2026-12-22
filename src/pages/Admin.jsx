@@ -1,9 +1,27 @@
 import { Box, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
+import DutyFormDialog from "../components/duties/DutyFormDialog";
+import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
 import ResourceTable from "../components/Tables";
+import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
 
 export default function AdminPage() {
 	const [tab, setTab] = useState(0);
+
+	const tableConfig =
+		tab === 0
+			? {
+					type: "soldiers",
+					label: "soldier",
+					FormDialog: SoldierFormDialog,
+					columns: soldiersColumns,
+				}
+			: {
+					type: "duties",
+					label: "duty",
+					FormDialog: DutyFormDialog,
+					columns: dutiesColumns,
+				};
 
 	return (
 		<Box>
@@ -26,7 +44,7 @@ export default function AdminPage() {
 					overflowX: "auto",
 				}}
 			>
-				<ResourceTable key={tab} type={tab === 0 ? "soldier" : "duty"} />
+				<ResourceTable key={tab} {...tableConfig} />
 			</Box>
 		</Box>
 	);

@@ -20,13 +20,10 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useMemo, useRef, useState } from "react";
 import { fetchResource } from "../api/resourceApi";
-import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
 import useInfiniteScroll from "../hooks/useInfiniteScroll";
 import useResourceMutations from "../hooks/useResourceMutation";
-import DutyFormDialog from "./duties/DutyFormDialog";
 import FeedbackSnackbar from "./FeedbackSnackbar";
 import LoadingSpinner from "./LoadingSpinner";
-import SoldierFormDialog from "./soldiers/SoldierFormDialog";
 
 const PAGE_SIZE = 15;
 
@@ -185,10 +182,7 @@ const DataTable = ({
 	);
 };
 
-const ResourceTable = ({ type }) => {
-	const isSoldierTable = type === "soldier";
-	const resourceKey = isSoldierTable ? "soldiers" : "duties";
-
+const ResourceTable = ({ type, label, columns, FormDialog }) => {
 	const [editingTask, setEditingTask] = useState({ isDetailsOpen: false });
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [showToast, setShowToast] = useState({ isOpen: false });
@@ -207,7 +201,7 @@ const ResourceTable = ({ type }) => {
 		fetchNextPage,
 		isFetchingNextPage,
 	} = useInfiniteQuery({
-		queryKey: [resourceKey, "table", sorting],
+		queryKey: [type, "table", sorting],
 		queryFn: ({ pageParam }) => {
 			const sortBy = currentSort?.id;
 			const sortOrder = currentSort
@@ -216,16 +210,7 @@ const ResourceTable = ({ type }) => {
 					: "asc"
 				: undefined;
 
-			if (isSoldierTable) {
-				return fetchResource("soldiers", {
-					pageParam,
-					pageSize: PAGE_SIZE,
-					sortBy,
-					sortOrder,
-				});
-			}
-
-			return fetchResource("duties", {
+			return fetchResource(type, {
 				pageParam,
 				pageSize: PAGE_SIZE,
 				sortBy,
@@ -240,7 +225,7 @@ const ResourceTable = ({ type }) => {
 		},
 	});
 
-	const { deleteMutation } = useResourceMutations(resourceKey);
+	const { deleteMutation } = useResourceMutations(type);
 
 	const loadMoreRef = useInfiniteScroll({
 		hasNextPage,
@@ -255,7 +240,7 @@ const ResourceTable = ({ type }) => {
 	if (isError)
 		return (
 			<Alert severity="error">
-				Failed to load {resourceKey}: {error.message}
+				Failed to load {type}: {error.message}
 			</Alert>
 		);
 
@@ -263,7 +248,7 @@ const ResourceTable = ({ type }) => {
 		<>
 			<DataTable
 				data={flattenedData}
-				columns={isSoldierTable ? soldiersColumns : dutiesColumns}
+				columns={columns}
 				meta={{
 					onEdit: (row) => {
 						setEditingTask(row.original);
@@ -276,7 +261,7 @@ const ResourceTable = ({ type }) => {
 
 								setShowToast({
 									isOpen: true,
-									message: `${type} deleted successfully!`,
+									message: `${label} deleted successfully!`,
 									severity: "success",
 									isDelete: true,
 								});
@@ -286,7 +271,7 @@ const ResourceTable = ({ type }) => {
 									isOpen: true,
 									message:
 										error.message ||
-										`Failed to delete ${type}. Please try again.`,
+										`Failed to delete ${label}. Please try again.`,
 									severity: "error",
 								});
 							},
@@ -299,21 +284,12 @@ const ResourceTable = ({ type }) => {
 				onSortingChange={setSorting}
 			/>
 
-			{isSoldierTable ? (
-				<SoldierFormDialog
-					isOpen={isEditDialogOpen}
-					soldier={editingTask}
-					setIsOpen={setIsEditDialogOpen}
-					setShowToast={setShowToast}
-				/>
-			) : (
-				<DutyFormDialog
-					isOpen={isEditDialogOpen}
-					duty={editingTask}
-					setIsOpen={setIsEditDialogOpen}
-					setShowToast={setShowToast}
-				/>
-			)}
+			<FormDialog
+				isOpen={isEditDialogOpen}
+				setIsOpen={setIsEditDialogOpen}
+				onSuccess={setShowToast}
+				{...{ [label]: editingTask }}
+			/>
 
 			<FeedbackSnackbar handleShowToast={setShowToast} showToast={showToast} />
 		</>

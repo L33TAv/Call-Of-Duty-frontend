@@ -15,7 +15,6 @@ import { useState } from "react";
 
 const RowActions = ({ row, onEdit, onDelete, type }) => {
 	const [isOpen, setIsOpen] = useState(false);
-	const isDuty = type === "duty";
 	const isScheduled = row.original?.status === "scheduled";
 
 	return (
@@ -56,14 +55,11 @@ const RowActions = ({ row, onEdit, onDelete, type }) => {
 					setIsOpen(false);
 				}}
 			>
-				<DialogTitle sx={{ textAlign: "center" }}>
-					Delete {isDuty ? "duty" : "soldier"}
-				</DialogTitle>
+				<DialogTitle sx={{ textAlign: "center" }}>Delete {type}</DialogTitle>
 
 				<DialogContent sx={{ textAlign: "center" }}>
 					<DialogContentText>
-						You are going to delete {isDuty ? "duty " : "soldier "}
-						{row.original?._id}
+						You are going to delete {type} {row.original?._id}
 					</DialogContentText>
 				</DialogContent>
 
