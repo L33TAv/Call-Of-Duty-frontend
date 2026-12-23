@@ -3,7 +3,8 @@ import { useState } from "react";
 import DutyFormDialog from "../components/duties/DutyFormDialog";
 import ResourceTable from "../components/ResourceTable";
 import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
-import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
+import dutiesColumns from "../features/dutiesColumns";
+import soldiersColumns from "../features/soldiersColumns";
 
 const ADMIN_TABS = [
 	{

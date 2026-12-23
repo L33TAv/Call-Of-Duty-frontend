@@ -4,61 +4,11 @@ import {
 	DialogContent,
 	DialogTitle,
 	Stack,
-	Tooltip,
 	Typography,
 } from "@mui/material";
 import { useState } from "react";
+import LabelByChips from "../components/LabelByChips";
 import RowActions from "../components/RowActions";
-
-const hasNoItems = (items) =>
-	!items?.length || items[0]?.toLowerCase() === "none";
-
-const LabelByChips = ({ info }) => {
-	const limits = info.getValue() ?? [];
-
-	if (hasNoItems(limits)) {
-		return <Chip label="None" sx={{ fontSize: "0.75rem" }} size="small" />;
-	}
-
-	return (
-		<Stack
-			direction="row"
-			spacing={0.5}
-			useFlexGap
-			sx={{
-				justifyContent: { xs: "center", lg: "flex-start" },
-				flexWrap: "wrap",
-			}}
-		>
-			{limits.slice(0, 2).map((limit) => (
-				<Chip
-					key={limit}
-					label={limit}
-					size="small"
-					variant="outlined"
-					sx={{ fontSize: "0.75rem" }}
-				/>
-			))}
-
-			{limits.length > 2 && (
-				<Tooltip
-					title={limits.slice(2).join(", ")}
-					arrow
-					enterTouchDelay={0}
-					leaveTouchDelay={1500}
-				>
-					<Chip
-						clickable
-						label={`+${limits.length - 2} more`}
-						size="small"
-						color="primary"
-						sx={{ fontSize: "0.75rem", cursor: "pointer" }}
-					/>
-				</Tooltip>
-			)}
-		</Stack>
-	);
-};
 
 const ShowHistory = ({ info }) => {
 	const [open, setOpen] = useState(false);
@@ -92,7 +42,7 @@ const ShowHistory = ({ info }) => {
 	);
 };
 
-export const dutiesColumns = [
+const dutiesColumns = [
 	{
 		id: "actions",
 		header: "Actions",
@@ -200,50 +150,4 @@ export const dutiesColumns = [
 	},
 ];
 
-export const soldiersColumns = [
-	{
-		id: "actions",
-		header: "Actions",
-		enableSorting: false,
-		cell: ({ row, table }) => (
-			<RowActions
-				row={row}
-				onEdit={table.options.meta.onEdit}
-				onDelete={table.options.meta.onDelete}
-				type="soldier"
-			/>
-		),
-	},
-	{
-		accessorKey: "_id",
-		header: "ID",
-	},
-	{
-		accessorKey: "name",
-		header: "Name",
-	},
-	{
-		id: "limitations",
-		accessorFn: (row) => row.limitations ?? [],
-		header: "Limitations",
-		cell: (info) => <LabelByChips info={info} />,
-		enableSorting: false,
-	},
-	{
-		id: "rank.name",
-		accessorKey: "rank.name",
-		header: "Rank name",
-	},
-	{
-		accessorKey: "createdAt",
-		header: "Created At",
-		cell: (info) =>
-			info.getValue() ? new Date(info.getValue()).toLocaleString() : "-",
-	},
-	{
-		accessorKey: "updatedAt",
-		header: "Updated At",
-		cell: (info) =>
-			info.getValue() ? new Date(info.getValue()).toLocaleString() : "-",
-	},
-];
+export default dutiesColumns;
