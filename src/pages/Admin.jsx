@@ -1,8 +1,8 @@
 import { Box, Tab, Tabs } from "@mui/material";
 import { useState } from "react";
 import DutyFormDialog from "../components/duties/DutyFormDialog";
+import ResourceTable from "../components/ResourceTable";
 import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
-import ResourceTable from "../components/Tables";
 import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
 
 export default function AdminPage() {

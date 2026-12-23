@@ -13,34 +13,36 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
-const RowActions = ({ row, onEdit, onDelete, type }) => {
+const RowActions = ({
+	row,
+	onEdit,
+	onDelete,
+	type,
+	isDisabled = false,
+	disabledReason = "",
+}) => {
 	const [isOpen, setIsOpen] = useState(false);
-	const isScheduled = row.original?.status === "scheduled";
 
 	return (
 		<>
 			<Stack direction="row" spacing={1}>
-				<Tooltip
-					title={isScheduled ? "Scheduled duties cannot be edited" : "Edit"}
-				>
+				<Tooltip title={isDisabled ? disabledReason : "Edit"}>
 					<span>
 						<IconButton
 							size="small"
 							onClick={() => onEdit(row)}
-							disabled={isScheduled}
+							disabled={isDisabled}
 						>
 							<EditIcon fontSize="small" />
 						</IconButton>
 					</span>
 				</Tooltip>
 
-				<Tooltip
-					title={isScheduled ? "Scheduled duties cannot be deleted" : "Delete"}
-				>
+				<Tooltip title={isDisabled ? disabledReason : "Delete"}>
 					<span>
 						<IconButton
 							size="small"
-							disabled={isScheduled}
+							disabled={isDisabled}
 							color="error"
 							onClick={() => setIsOpen(true)}
 						>

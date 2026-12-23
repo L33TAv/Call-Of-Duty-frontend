@@ -103,6 +103,8 @@ export const dutiesColumns = [
 				onEdit={table.options.meta.onEdit}
 				onDelete={table.options.meta.onDelete}
 				type="duty"
+				isDisabled={row.original.status === "scheduled"}
+				disabledReason="A duty scheduled cannot be changed"
 			/>
 		),
 	},

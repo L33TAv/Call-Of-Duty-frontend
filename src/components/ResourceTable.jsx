@@ -183,7 +183,7 @@ const DataTable = ({
 };
 
 const ResourceTable = ({ type, label, columns, FormDialog }) => {
-	const [editingTask, setEditingTask] = useState({ isDetailsOpen: false });
+	const [editingItem, setEditingItem] = useState(null);
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [showToast, setShowToast] = useState({ isOpen: false });
 	const tableContainerRef = useRef(null);
@@ -251,14 +251,12 @@ const ResourceTable = ({ type, label, columns, FormDialog }) => {
 				columns={columns}
 				meta={{
 					onEdit: (row) => {
-						setEditingTask(row.original);
+						setEditingItem(row.original);
 						setIsEditDialogOpen(true);
 					},
 					onDelete: (row) =>
 						deleteMutation.mutate(row.original._id, {
 							onSuccess: () => {
-								setEditingTask({ isDetailsOpen: false });
-
 								setShowToast({
 									isOpen: true,
 									message: `${label} deleted successfully!`,
@@ -288,7 +286,7 @@ const ResourceTable = ({ type, label, columns, FormDialog }) => {
 				isOpen={isEditDialogOpen}
 				setIsOpen={setIsEditDialogOpen}
 				onSuccess={setShowToast}
-				{...{ [label]: editingTask }}
+				{...{ [label]: editingItem }}
 			/>
 
 			<FeedbackSnackbar handleShowToast={setShowToast} showToast={showToast} />
