@@ -5,23 +5,24 @@ import ResourceTable from "../components/ResourceTable";
 import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
 import { dutiesColumns, soldiersColumns } from "../features/TableColumns";
 
+const ADMIN_TABS = [
+	{
+		type: "soldiers",
+		label: "soldier",
+		FormDialog: SoldierFormDialog,
+		columns: soldiersColumns,
+	},
+	{
+		type: "duties",
+		label: "duty",
+		FormDialog: DutyFormDialog,
+		columns: dutiesColumns,
+	},
+];
+
 export default function AdminPage() {
 	const [tab, setTab] = useState(0);
-
-	const tableConfig =
-		tab === 0
-			? {
-					type: "soldiers",
-					label: "soldier",
-					FormDialog: SoldierFormDialog,
-					columns: soldiersColumns,
-				}
-			: {
-					type: "duties",
-					label: "duty",
-					FormDialog: DutyFormDialog,
-					columns: dutiesColumns,
-				};
+	const activeTab = ADMIN_TABS[tab];
 
 	return (
 		<Box>
@@ -31,8 +32,9 @@ export default function AdminPage() {
 				sx={{ mb: 2 }}
 				centered
 			>
-				<Tab label="Soldiers" />
-				<Tab label="Duties" />
+				{ADMIN_TABS.map(({ type }) => (
+					<Tab key={type} label={type} />
+				))}
 			</Tabs>
 
 			<Box
@@ -44,7 +46,7 @@ export default function AdminPage() {
 					overflowX: "auto",
 				}}
 			>
-				<ResourceTable key={tab} {...tableConfig} />
+				<ResourceTable key={activeTab.type} {...activeTab} />
 			</Box>
 		</Box>
 	);
