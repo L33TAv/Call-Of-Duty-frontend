@@ -1,6 +1,6 @@
 import { Button, Dialog, DialogContent, DialogTitle } from "@mui/material";
 import { useState } from "react";
-import PointOLMap from "../PointOLMap";
+import LocationMap from "../LocationMap";
 
 const GoToMapButton = ({ selectedDuty }) => {
 	const [isMapDialogOpen, setIsMapDialogOpen] = useState(false);
@@ -33,7 +33,7 @@ const GoToMapButton = ({ selectedDuty }) => {
 			>
 				<DialogTitle>{selectedDuty?.name} in Map view</DialogTitle>
 				<DialogContent>
-					<PointOLMap lon={lon} lat={lat} />
+					<LocationMap lon={lon} lat={lat} />
 				</DialogContent>
 				<Button
 					onClick={() => setIsMapDialogOpen(false)}

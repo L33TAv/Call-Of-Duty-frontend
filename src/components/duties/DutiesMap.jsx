@@ -1,5 +1,3 @@
-import View from "ol/View.js";
-import "ol/ol.css";
 import CloseIcon from "@mui/icons-material/Close";
 import {
 	Box,
@@ -9,19 +7,19 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
-import { useQuery } from "@tanstack/react-query";
 import Feature from "ol/Feature.js";
 import Point from "ol/geom/Point.js";
 import TileLayer from "ol/layer/Tile.js";
 import VectorLayer from "ol/layer/Vector.js";
 import OlMap from "ol/Map.js";
+import View from "ol/View.js";
 import "ol/ol.css";
 import Overlay from "ol/Overlay.js";
 import { fromLonLat } from "ol/proj.js";
 import OSM from "ol/source/OSM.js";
 import VectorSource from "ol/source/Vector.js";
 import { useEffect, useRef, useState } from "react";
-import { fetchAllDuties } from "../../api/resourceApi";
+import useAllDuties from "../../hooks/useAllDuties";
 
 const DutiesMap = () => {
 	const mapElementRef = useRef(null);
@@ -30,12 +28,8 @@ const DutiesMap = () => {
 
 	const popupRef = useRef(null);
 	const [selectedFeature, setSelectedFeature] = useState(null);
-	console.log(selectedFeature);
 
-	const { data, isLoading, isError, error } = useQuery({
-		queryKey: ["duties", "locations"],
-		queryFn: fetchAllDuties,
-	});
+	const { data, isLoading, isError, error } = useAllDuties();
 
 	useEffect(() => {
 		const locationsSource = new VectorSource();
