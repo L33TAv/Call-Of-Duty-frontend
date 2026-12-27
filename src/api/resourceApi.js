@@ -30,7 +30,7 @@ export const fetchResource = async (
 		params: {
 			page: pageParam,
 			limit: pageSize,
-			...(name?.trim() && { name: name.trim() }),
+			...(name && { name: name }),
 			...(sortBy && { sortBy, sortOrder }),
 		},
 	});

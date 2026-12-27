@@ -29,7 +29,7 @@ const PAGE_SIZE = 15;
 
 const features = tableFeatures({ rowSortingFeature });
 
-const DataTable = ({
+const VirtualizedTable = ({
 	columns,
 	data = [],
 	meta,
@@ -246,7 +246,7 @@ const ResourceTable = ({ type, label, columns, FormDialog }) => {
 
 	return (
 		<>
-			<DataTable
+			<VirtualizedTable
 				data={flattenedData}
 				columns={columns}
 				meta={{

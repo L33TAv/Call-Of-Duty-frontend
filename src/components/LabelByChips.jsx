@@ -1,7 +1,6 @@
 import { Chip, Stack, Tooltip } from "@mui/material";
 
-const hasNoItems = (items) =>
-	!items?.length || items[0]?.toLowerCase() === "none";
+const hasNoItems = (items) => !items?.length;
 
 const LabelByChips = ({ info }) => {
 	const limits = info.getValue() ?? [];
