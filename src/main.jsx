@@ -7,6 +7,33 @@ import App from "./App.jsx";
 const theme = createTheme({
 	palette: {
 		mode: "dark",
+		background: {
+			default: "#0B0F19",
+			paper: "#111827",
+		},
+		text: {
+			primary: "#F1F5F9",
+			secondary: "#B5C0CE",
+		},
+		primary: {
+			main: "#10B981",
+			light: "#34D399",
+			dark: "#059669",
+		},
+		secondary: {
+			main: "#F59E0B",
+		},
+		divider: "#FFFFFF14",
+	},
+	typography: {
+		fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+		button: {
+			textTransform: "none",
+			fontWeight: 600,
+		},
+	},
+	shape: {
+		borderRadius: 10,
 	},
 });
 
