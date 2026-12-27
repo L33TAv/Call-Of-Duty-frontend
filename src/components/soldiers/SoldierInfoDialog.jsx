@@ -19,6 +19,8 @@ const SoldierInfoDialog = ({
 }) => {
 	const { deleteMutation, isMutating } = useResourceMutations("soldiers");
 
+	if (!selectedSoldier) return null;
+
 	const onDelete = (soldierId) => {
 		deleteMutation.mutate(soldierId, {
 			onSuccess,
@@ -41,19 +43,19 @@ const SoldierInfoDialog = ({
 				},
 			}}
 		>
-			<DialogTitle>{selectedSoldier?.name}</DialogTitle>
+			<DialogTitle>{selectedSoldier.name}</DialogTitle>
 			<DialogContent dividers>
 				<Typography variant="body2" sx={{ mb: 1 }}>
-					<strong>ID:</strong> {selectedSoldier?._id}
+					<strong>ID:</strong> {selectedSoldier._id}
 				</Typography>
 				<Typography variant="body2" sx={{ mb: 1 }}>
-					<strong>Rank:</strong> {selectedSoldier?.rank?.name || "Unknown"}
+					<strong>Rank:</strong> {selectedSoldier.rank?.name || "Unknown"}
 				</Typography>
 				<Typography variant="body2">
 					<strong>Limitations:</strong>
 				</Typography>
 				<Typography variant="body2" color="text.secondary">
-					{selectedSoldier?.limitations?.join(", ") || "None"}
+					{selectedSoldier.limitations?.join(", ") || "None"}
 				</Typography>
 			</DialogContent>
 			<DialogActions>

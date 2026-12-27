@@ -9,7 +9,7 @@ const formatDutyPayload = (data) => {
 
 	return Object.fromEntries(
 		Object.entries(formattedData).filter(
-			([, value]) => value !== "" && value != null,
+			([, value]) => value !== "" && value !== undefined && value !== null,
 		),
 	);
 };
