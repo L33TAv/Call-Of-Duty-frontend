@@ -18,7 +18,7 @@ const useInfiniteResource = (resource, searchParams) => {
 		isError,
 		error,
 	} = useInfiniteQuery({
-		queryKey: [resource, debouncedQuery],
+		queryKey: [resource, debouncedQuery || ""],
 		queryFn: ({ pageParam }) =>
 			fetchResource(resource, {
 				pageParam,

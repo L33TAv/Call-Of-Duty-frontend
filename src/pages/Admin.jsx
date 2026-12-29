@@ -1,5 +1,7 @@
-import { Box, Tab, Tabs } from "@mui/material";
-import { useState } from "react";
+import { Box, Stack, Tab, Tabs } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import DutiesMap from "../components/duties/DutiesMap";
 import DutyFormDialog from "../components/duties/DutyFormDialog";
 import ResourceTable from "../components/ResourceTable";
 import SoldierFormDialog from "../components/soldiers/SoldierFormDialog";
@@ -18,12 +20,22 @@ const ADMIN_TABS = [
 		label: "duty",
 		FormDialog: DutyFormDialog,
 		columns: dutiesColumns,
+		ExtraComponent: DutiesMap,
 	},
 ];
 
 export default function AdminPage() {
-	const [tab, setTab] = useState(0);
-	const activeTab = ADMIN_TABS[tab];
+	const location = useLocation();
+	const [tab, setTab] = useState(location.state?.tab ?? 0);
+	const { ExtraComponent, ...tableProps } = ADMIN_TABS[tab];
+
+	const mapSectionRef = useRef(null);
+
+	useEffect(() => {
+		if (location.state?.scrollToMap && tab === 1) {
+			mapSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [location.state, tab]);
 
 	return (
 		<Box>
@@ -38,17 +50,23 @@ export default function AdminPage() {
 				))}
 			</Tabs>
 
-			<Box
+			<Stack
+				spacing={4}
 				sx={{
 					width: "90%",
 					maxWidth: 1400,
 					mx: "auto",
 					mt: 2,
-					overflowX: "auto",
 				}}
 			>
-				<ResourceTable key={activeTab.type} {...activeTab} />
-			</Box>
+				<ResourceTable key={tableProps.type} {...tableProps} />
+
+				{tab === 1 && (
+					<Box ref={mapSectionRef}>
+						<DutiesMap />
+					</Box>
+				)}
+			</Stack>
 		</Box>
 	);
 }

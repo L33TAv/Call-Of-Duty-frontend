@@ -38,6 +38,14 @@ export const fetchResource = async (
 	return response.data;
 };
 
+export const fetchAllResource = async (resource) => {
+	const endpoint = getEndpoint(resource);
+
+	const response = await axiosInstance.get(endpoint);
+
+	return response.data;
+};
+
 export const postResource = async (resource, data) => {
 	const endpoint = getEndpoint(resource);
 
