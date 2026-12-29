@@ -38,12 +38,12 @@ export const fetchResource = async (
 	return response.data;
 };
 
-export const fetchAllDuties = async () => {
-	const response = await fetch(`/duties`);
+export const fetchAllResource = async (resource) => {
+	const endpoint = getEndpoint(resource);
 
-	if (!response.ok) throw new Error("Network response was not ok");
+	const response = await axiosInstance.get(endpoint);
 
-	return response.json();
+	return response.data;
 };
 
 export const postResource = async (resource, data) => {

@@ -19,7 +19,7 @@ import { fromLonLat } from "ol/proj.js";
 import OSM from "ol/source/OSM.js";
 import VectorSource from "ol/source/Vector.js";
 import { useEffect, useRef, useState } from "react";
-import useAllDuties from "../../hooks/useAllDuties";
+import useInfiniteResource from "../../hooks/useInfiniteResource";
 
 const DutiesMap = () => {
 	const mapElementRef = useRef(null);
@@ -29,7 +29,23 @@ const DutiesMap = () => {
 	const popupRef = useRef(null);
 	const [selectedFeature, setSelectedFeature] = useState(null);
 
-	const { data, isLoading, isError, error } = useAllDuties();
+	const hasFittedRef = useRef(false);
+
+	const {
+		filteredItems: duties,
+		fetchNextPage,
+		hasNextPage,
+		isFetchingNextPage,
+		isLoading,
+		isError,
+		error,
+	} = useInfiniteResource("duties");
+
+	useEffect(() => {
+		if (hasNextPage && !isFetchingNextPage && !isError) {
+			fetchNextPage();
+		}
+	}, [hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
 
 	useEffect(() => {
 		const locationsSource = new VectorSource();
@@ -101,9 +117,9 @@ const DutiesMap = () => {
 		const source = locationsSourceRef.current;
 		const map = mapRef.current;
 
-		if (!source || !map || !Array.isArray(data)) return;
+		if (!source || !map || !Array.isArray(duties)) return;
 
-		const features = data
+		const features = duties
 			.filter((duty) => duty.location?.coordinates)
 			.map((duty) => {
 				return new Feature({
@@ -118,13 +134,16 @@ const DutiesMap = () => {
 		source.clear();
 		source.addFeatures(features);
 
-		if (features.length > 0) {
+		if (!hasFittedRef.current && features.length > 0) {
 			map.getView().fit(source.getExtent(), {
-				padding: [40, 40, 40, 40],
+				padding: [50, 50, 50, 50],
 				maxZoom: 12,
+				duration: 500,
 			});
+
+			hasFittedRef.current = true;
 		}
-	}, [data]);
+	}, [duties]);
 
 	return (
 		<Box sx={{ width: "100%", height: "500px" }}>
