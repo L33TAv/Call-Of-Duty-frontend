@@ -84,11 +84,10 @@ const DutiesMap = () => {
 			if (!feature) {
 				setSelectedFeature(null);
 				overlay.setPosition(undefined);
-				return;
+			} else {
+				setSelectedFeature(feature.getProperties());
+				overlay.setPosition(event.coordinate);
 			}
-
-			setSelectedFeature(feature.getProperties());
-			overlay.setPosition(event.coordinate);
 		});
 
 		return () => {
