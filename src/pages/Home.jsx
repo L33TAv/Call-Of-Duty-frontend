@@ -46,8 +46,6 @@ export default function HomePage() {
 		<Container maxWidth="lg" sx={{ py: 2 }}>
 			<Stack
 				spacing={2.5}
-				alignItems="center"
-				textAlign="center"
 				sx={{
 					mb: { xs: 5, md: 7 },
 					px: 2,
@@ -144,7 +142,6 @@ export default function HomePage() {
 									</Typography>
 									<Stack
 										direction="row"
-										alignItems="center"
 										spacing={0.5}
 										sx={{
 											mt: "auto",

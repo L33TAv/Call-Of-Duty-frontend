@@ -25,6 +25,7 @@ export default function SoldiersPage() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
+		isFetching,
 		debouncedQuery,
 		isError,
 		error,
@@ -86,7 +87,7 @@ export default function SoldiersPage() {
 							))}
 						</Box>
 						{filteredItems.length === 0 &&
-							!isLoading &&
+							!isFetching &&
 							nameQuery === debouncedQuery && (
 								<Box sx={{ textAlign: "center", py: 6 }}>
 									<Typography color="text.secondary">

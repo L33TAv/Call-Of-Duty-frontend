@@ -1,11 +1,9 @@
 import { Chip, Stack, Tooltip } from "@mui/material";
 
-const hasNoItems = (items) => !items?.length;
-
 const LabelByChips = ({ info }) => {
 	const limits = info.getValue() ?? [];
 
-	if (hasNoItems(limits)) {
+	if (!limits.length) {
 		return <Chip label="None" sx={{ fontSize: "0.75rem" }} size="small" />;
 	}
 

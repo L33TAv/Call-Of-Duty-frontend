@@ -28,6 +28,7 @@ export default function DutiesPage() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
+		isFetching,
 		isError,
 		error,
 	} = useInfiniteResource("duties", searchParams);
@@ -67,15 +68,17 @@ export default function DutiesPage() {
 						<DutyCard key={duty._id} duty={duty} setShowToast={setShowToast} />
 					))}
 				</Box>
-				{filteredItems.length === 0 && nameQuery === debouncedQuery && (
-					<Box sx={{ textAlign: "center", py: 6 }}>
-						<Typography color="text.secondary">
-							{debouncedQuery
-								? `No duties found matching ${debouncedQuery}`
-								: "No duties found."}
-						</Typography>
-					</Box>
-				)}
+				{filteredItems.length === 0 &&
+					nameQuery === debouncedQuery &&
+					!isFetching && (
+						<Box sx={{ textAlign: "center", py: 6 }}>
+							<Typography color="text.secondary">
+								{debouncedQuery
+									? `No duties found matching ${debouncedQuery}`
+									: "No duties found."}
+							</Typography>
+						</Box>
+					)}
 				<div
 					ref={loadMoreRef}
 					style={{ height: "20px", visibility: "hidden" }}
